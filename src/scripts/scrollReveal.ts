@@ -186,9 +186,16 @@ interface ElementPlace {
   boundingClientRect: DOMRectReadOnly;
 }
 
+/*
+  THE ELEMENTS START HIDDEN ONLY WHILE THE PAGE CARRIES 'reveal-ready' (`BaseLayout.astro`). IF THAT CLASS IS GONE, A SCRIPT OF THE
+  PAGE FAILED AND THEY ARE ALREADY SHOWN: ANIMATING THEM WOULD START FROM 0 AND MAKE THEM BLINK OUT, SO THEY STAY AS THEY ARE
+*/
+const isRevealReady = () => document.documentElement.classList.contains('reveal-ready');
+
 // STARTS THE REVEALS OF ELEMENTS THAT PASSED THE LINE: SKIPPED ONES AT ONCE, THE OTHERS ANIMATED IN READING ORDER
 const startReveals = (places: ElementPlace[]) => {
   const entering: ElementPlace[] = [];
+  const canAnimate = isRevealReady();
   
   places.forEach((place) => {
     const element = place.target;
@@ -197,8 +204,8 @@ const startReveals = (places: ElementPlace[]) => {
     
     revealedElements.add(element);
     
-    // SKIPPED: IT IS ALREADY ABOVE THE SCREEN
-    if (place.boundingClientRect.bottom <= 0) {
+    // SKIPPED (IT IS ALREADY ABOVE THE SCREEN), OR ALREADY SHOWN BY THE PAGE
+    if (!canAnimate || place.boundingClientRect.bottom <= 0) {
       showAtOnce(element);
     } else {
       entering.push(place);
@@ -292,7 +299,8 @@ const observeElements = (elements: HTMLElement[], contactBar: ReturnType<typeof 
 };
 
 export const setupScrollReveal = () => {
-  if (prefersReducedMotion()) {
+  // ON REDUCED MOTION, OR IF A FAILED SCRIPT ALREADY SHOWED THE ELEMENTS, THEY STAY IN PLACE WITHOUT REVEALS
+  if (prefersReducedMotion() || !isRevealReady()) {
     document.documentElement.classList.remove('reveal-ready');
     return;
   }

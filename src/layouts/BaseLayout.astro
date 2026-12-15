@@ -91,12 +91,33 @@ const heroImage = isIndexable ? await getHeroImage() : null;
           // SAFETY NET: NEVER LEAVE CONTENT HIDDEN IF THE INTRO SCRIPT FAILS
           setTimeout(() => root.classList.remove('motion-ready'), 3000);
           
-          // SCROLL REVEALS RUN LATER; IF THEIR SCRIPT NEVER LOADS, SHOW EVERYTHING
-          // A SCRIPT THAT FAILS TO LOAD (OR ONE OF ITS IMPORTS) SHOWS THE HERO AT ONCE TOO, WITHOUT WAITING FOR THE SAFETY NET
+          /*
+            SCROLL REVEALS RUN LATER; IF ONE OF THE PAGE'S OWN SCRIPTS NEVER LOADS OR THROWS, SHOW EVERYTHING
+            A SCRIPT THAT FAILS TO LOAD (OR ONE OF ITS IMPORTS) SHOWS THE HERO AT ONCE TOO, WITHOUT WAITING FOR THE SAFETY NET
+
+            ONLY FILES OF THIS SITE COUNT: SCRIPTS ADDED FROM OUTSIDE (CLOUDFLARE'S ANALYTICS BEACON, WHICH BLOCKERS SUCH AS BRAVE
+            SHIELDS STOP) AND BROKEN IMAGES ALSO FIRE `error`, AND SHOWING THE ELEMENTS FOR THEM MADE EACH ONE BLINK OUT AGAIN WHEN
+            ITS REVEAL STARTED. A THROWN ERROR FROM ANOTHER ORIGIN REPORTS NO FILE, SO IT DOES NOT COUNT EITHER
+          */
+          const isOwnFile = (address) => {
+            if (!address) return false;
+
+            try {
+              return new URL(address, location.href).origin === location.origin;
+            } catch {
+              return false;
+            }
+          };
+
           addEventListener('error', (event) => {
+            const isFailedScript = event.target instanceof HTMLScriptElement && isOwnFile(event.target.src);
+            const isThrownError = event instanceof ErrorEvent && isOwnFile(event.filename);
+
+            if (!isFailedScript && !isThrownError) return;
+
             root.classList.remove('reveal-ready');
-            
-            if (event.target instanceof HTMLScriptElement) {
+
+            if (isFailedScript) {
               root.classList.remove('motion-ready');
             }
           }, true);
