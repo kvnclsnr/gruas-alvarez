@@ -1,0 +1,18 @@
+---
+import { Icon } from 'astro-icon/components';
+
+// QUIET "FOTO PRÓXIMAMENTE" SPACE, WITH THE `label` OF THE CONTENT. IT FILLS ITS POSITIONED FRAME, SO IT KEEPS THE FRAME'S PROPORTIONS
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class = 'absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-3 text-center text-muted'>
+  
+  <Icon name = 'tabler:camera' class = 'size-5 sm:size-6' aria-hidden = 'true' />
+  
+  <span class = 'text-xs sm:text-sm'>{label}</span>
+  
+</div>

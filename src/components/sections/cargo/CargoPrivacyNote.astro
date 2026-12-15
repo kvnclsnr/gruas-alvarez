@@ -1,0 +1,19 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getContent } from '../../../utils/content';
+
+/*
+  QUIET LINE RIGHT BELOW THE PHOTOS OF THE GRID: THE PLATES IN THEM ARE HIDDEN ON PURPOSE (`privacyNote` OF `cargo.md`)
+  SMALL MUTED TEXT WITH A CROSSED-OUT EYE, LIKE THE SERVICE HOURS LINE, SO IT READS AS A CAPTION OF THE PHOTOS AND NOT AS A WARNING
+  IT SITS CLOSER TO THE GRID THAN THE PANEL BELOW IT, SO IT BELONGS TO THE PHOTOS
+*/
+const { privacyNote } = await getContent('cargo');
+---
+
+<p class = 'mt-6 flex items-start gap-2 text-sm text-muted sm:mt-8 sm:items-center' data-reveal>
+  
+  <Icon name = 'tabler:eye-off' class = 'mt-0.75 size-4 shrink-0 sm:mt-0' aria-hidden = 'true' />
+  
+  <span>{privacyNote}</span>
+  
+</p>

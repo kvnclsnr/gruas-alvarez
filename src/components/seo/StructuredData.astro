@@ -1,0 +1,117 @@
+---
+import { getImage } from 'astro:assets';
+import { getBusiness } from '../../utils/business';
+import { getCargoCategoriesWithPhotos } from '../../utils/cargo';
+import { getContent } from '../../utils/content';
+import { photoImageOptions } from '../../utils/photoImages';
+
+/*
+  SCHEMA.ORG DATA (BUSINESS, WEBSITE AND FAQ) BUILT FROM THE SAME CONTENT THE PAGE SHOWS (`src/data/`). IT STATES ONLY WHAT THE
+  PAGE SAYS: NO STREET ADDRESS, OPENING DAYS, COORDINATES, REVIEWS NOR LOGO UNTIL THEY ARE CONFIRMED
+  - THE ADDRESS AND THE AREA SERVED ARE THE CITY WHERE THE BUSINESS IS; THE PAGE ALSO TAKES LOADS TO OTHER DESTINATIONS WITHOUT
+    NAMING THEM, SO NONE IS LISTED
+  - THE CATALOG LISTS ONLY THE CARDS OF `services.md` THAT ARE SERVICES (`isService`), WHICH SHARE THE AREA OF THE BUSINESS
+*/
+interface Props {
+  description: string;
+}
+
+const { description } = Astro.props;
+
+const business = await getBusiness();
+const { shareImage: sharePhoto, serviceCatalogName } = await getContent('seo');
+const { methods: paymentMethods } = await getContent('payments');
+const { items: questions } = await getContent('questions');
+const { items: services } = await getContent('services');
+const cargoCategoriesWithPhotos = await getCargoCategoriesWithPhotos();
+
+// EACH CARGO PHOTO AT ITS FULL SIZE, AS THE SAME WEBP FILE THE PHOTO VIEWER USES ON LARGE SCREENS
+const cargoPhotoUrls = await Promise.all(
+  cargoCategoriesWithPhotos.map(async ({ photo }) => {
+    const { src } = await getImage({ src: photo.image, quality: photoImageOptions.quality });
+    
+    return new URL(src, Astro.site).href;
+  }),
+);
+
+const siteUrl = new URL('/', Astro.site).href;
+const businessId = `${siteUrl}#negocio`;
+
+// THE BUSINESS ITSELF, SO GOOGLE CAN SHOW IT IN LOCAL RESULTS
+const localBusiness = {
+  '@type': 'AutomotiveBusiness',
+  '@id': businessId,
+  name: business.name,
+  description,
+  url: siteUrl,
+  telephone: business.phone.international,
+  image: [
+    new URL(sharePhoto.src, Astro.site).href,
+    ...cargoPhotoUrls,
+  ],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: business.city,
+    addressRegion: business.region,
+    addressCountry: business.country,
+  },
+  areaServed: {
+    '@type': 'City',
+    name: business.city,
+    containedInPlace: {
+      '@type': 'AdministrativeArea',
+      name: `${business.region}, ${business.countryName}`,
+    },
+  },
+  paymentAccepted: paymentMethods.map((method) => method.name).join(', '),
+  currenciesAccepted: business.currency,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: business.phone.international,
+    contactType: 'customer service',
+    availableLanguage: 'es',
+  },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: serviceCatalogName,
+    itemListElement: services
+      .filter((service) => service.isService)
+      .map((service) => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: service.title,
+          description: service.description,
+        },
+      })),
+  },
+};
+
+// THE PAGE'S FREQUENTLY ASKED QUESTIONS
+const frequentlyAskedQuestions = {
+  '@type': 'FAQPage',
+  mainEntity: questions.map((question) => ({
+    '@type': 'Question',
+    name: question.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: question.answer,
+    },
+  })),
+};
+
+const website = {
+  '@type': 'WebSite',
+  name: business.name,
+  url: siteUrl,
+  inLanguage: 'es-CO',
+  publisher: { '@id': businessId },
+};
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [localBusiness, website, frequentlyAskedQuestions],
+};
+---
+
+<script type = 'application/ld+json' set:html = {JSON.stringify(structuredData)} />

@@ -1,0 +1,24 @@
+---
+import DesktopNavigationLink from './DesktopNavigationLink.astro';
+import { getContent } from '../../../utils/content';
+
+// SECTION LINKS SHOWN IN THE HEADER FROM THE LARGE BREAKPOINT UP (`navigation.md`)
+const { links: navigationLinks, desktopLabel } = await getContent('navigation');
+---
+
+<nav aria-label = {desktopLabel} class = 'hidden lg:block'>
+  
+  <ul class = 'relative flex items-center gap-1' data-nav-list>
+    
+    <!-- APPLE-GREEN PILL THAT SLIDES UNDER THE HOVERED OR CURRENT LINK (`scripts/navigation.ts`) -->
+    <span
+      class = 'pointer-events-none absolute top-0 left-0 h-full rounded-control bg-apple opacity-0'
+      aria-hidden = 'true'
+      data-nav-indicator
+    ></span>
+    
+    {navigationLinks.map((link) => <DesktopNavigationLink href = {link.href} label = {link.label} />)}
+    
+  </ul>
+  
+</nav>

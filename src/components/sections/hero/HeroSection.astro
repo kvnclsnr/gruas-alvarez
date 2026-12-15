@@ -1,0 +1,76 @@
+---
+import { Icon } from 'astro-icon/components';
+import ContactActions from '../../contact/ContactActions.astro';
+import ServiceHours from '../../contact/ServiceHours.astro';
+import ResponsiveLabel from '../../ui/ResponsiveLabel.astro';
+import RichText from '../../ui/RichText.astro';
+import HeroPhoto from './HeroPhoto.astro';
+import { getBusiness } from '../../../utils/business';
+import { getContent } from '../../../utils/content';
+
+// TEXTS AND PHOTO FROM `src/data/sections/hero.md`; THE PLACE AND THE HOURS FROM `src/data/site/business.md`
+const business = await getBusiness();
+const { title, description, whatsappLabel } = await getContent('hero');
+---
+
+<section id = 'inicio' aria-labelledby = 'hero-title' class = 'border-b border-line-1'>
+  
+  <div class = 'page-container grid items-center gap-10 py-10 sm:gap-12 sm:py-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:py-24'>
+    
+    <div>
+      
+      <!-- WHERE WE WORK, ABOVE THE TITLE -->
+      <div class = 'flex' data-intro>
+        <p class = 'inline-flex items-center gap-2 text-sm font-medium text-muted sm:text-base'>
+          <Icon name = 'tabler:map-pin' class = 'size-4.5 text-muted sm:size-5' aria-hidden = 'true' />
+          {business.city}, {business.region}
+        </p>
+      </div>
+      
+      <h1
+        id = 'hero-title'
+        class = 'display-heading mt-4 text-[clamp(2.75rem,6vw,4.75rem)] leading-[1.08] sm:mt-5'
+        data-intro
+      >
+        <RichText segments = {title} />
+      </h1>
+      
+      <p class = 'mt-5 max-w-lg text-muted sm:mt-6 sm:text-lg lg:text-xl' data-intro>
+        {description}
+      </p>
+      
+      <!--
+        WHEN WE WORK, RIGHT ABOVE THE BUTTONS IT GOES WITH: FARTHER FROM THE DESCRIPTION THAN FROM THEM, SO THE TWO READ AS ONE BLOCK
+        IT RISES IN THE INTRO BETWEEN THE DESCRIPTION AND THE BUTTONS, IN THE ORDER OF THE PAGE (`scripts/heroIntro.ts`)
+      -->
+      <ServiceHours class = 'mt-6 font-medium sm:mt-8' data-intro />
+      
+      <!-- THE MOBILE CONTACT BAR SHOWS ONCE THESE BUTTONS (`data-hero-contact-actions`) SCROLL AWAY -->
+      <ContactActions
+        class = 'mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:flex sm:flex-wrap sm:items-center'
+        data-intro
+        data-hero-contact-actions
+      >
+        
+        <ResponsiveLabel
+          slot = 'whatsapp-label'
+          shortLabel = {whatsappLabel.short}
+          fullLabel = {whatsappLabel.full}
+          fullFrom = 'small'
+        />
+        
+      </ContactActions>
+      
+    </div>
+    
+    <HeroPhoto />
+    
+  </div>
+  
+</section>
+
+<script>
+  import { playHeroIntro } from '../../../scripts/heroIntro';
+  
+  playHeroIntro();
+</script>

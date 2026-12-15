@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/*
+  AN APPLE-GREEN COPY OF A ROUNDED FRAME (16PX CORNERS), TILTED FROM ITS CENTER BEHIND IT, SO IT PEEKS OUT AT THE CORNERS:
+  THE HERO PHOTO AND THE CARD OF THE 404 PAGE. THE CONTENT IN THE DEFAULT SLOT SHOULD HAVE THE SAME CORNERS
+  WITH `data-intro-photo`, `scripts/heroIntro.ts` TURNS THE FRAME INTO PLACE FROM STRAIGHT AS THE CONTENT APPEARS
+  EXTRA ATTRIBUTES (`data-intro`, `data-intro-photo`) GO TO THE WRAPPER
+*/
+type Props = HTMLAttributes<'div'>;
+
+const { class: extraClasses, ...attributes } = Astro.props;
+---
+
+<div
+  class:list = {[
+    'relative isolate before:absolute before:inset-0 before:-z-10 before:rounded-2xl before:bg-apple before:-rotate-3',
+    extraClasses,
+  ]}
+  {...attributes}
+>
+  <slot />
+</div>

@@ -1,0 +1,36 @@
+---
+import ActionLink from '../../ui/ActionLink.astro';
+import ResponsiveLabel from '../../ui/ResponsiveLabel.astro';
+import SectionHeading from '../../ui/SectionHeading.astro';
+import { getBusiness } from '../../../utils/business';
+import { getContent } from '../../../utils/content';
+
+// TEXTS FROM `src/data/sections/review.md`; THE GOOGLE MAPS LINK IS BUILT FROM `src/data/site/business.md`
+const { googleMapsHref } = await getBusiness();
+const { title, description, mapsLabel } = await getContent('review');
+---
+
+<section id = 'resenas' aria-labelledby = 'review-title' class = 'page-section'>
+  
+  <div class = 'page-container flex flex-wrap items-center justify-between gap-8'>
+    
+    <SectionHeading id = 'review-title' title = {title} description = {description} />
+    
+    <div data-reveal>
+      
+      <!-- THE SHORT LABEL AVOIDS OVERFLOW ON THE NARROWEST PHONES -->
+      <ActionLink href = {googleMapsHref} icon = 'tabler:map-pin' size = 'large' variant = 'secondary'>
+        
+        <ResponsiveLabel
+          shortLabel = {mapsLabel.short}
+          fullLabel = {mapsLabel.full}
+          fullFrom = 'narrow'
+        />
+        
+      </ActionLink>
+      
+    </div>
+    
+  </div>
+  
+</section>

@@ -1,0 +1,9 @@
+---
+# THE CALL AND WHATSAPP BUTTONS OF THE HEADER, THE MOBILE MENU, THE MOBILE BAR, THE CONTACT CARD AND THE FOOTER
+# (THE HERO GIVES WHATSAPP A LONGER LABEL, IN `sections/hero.md`)
+callLabel: 'Llamar ahora'
+whatsappLabel: 'WhatsApp'
+
+# WHAT SCREEN READERS HEAR AFTER A LINK THAT OPENS IN A NEW TAB (WHATSAPP, GOOGLE MAPS)
+newTabNotice: '(se abre en una pestaña nueva)'
+---

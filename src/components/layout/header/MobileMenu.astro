@@ -1,0 +1,109 @@
+---
+import ContactActions from '../../contact/ContactActions.astro';
+import PhoneNumberLink from '../../contact/PhoneNumberLink.astro';
+import IconButton from '../../ui/IconButton.astro';
+import Wordmark from '../Wordmark.astro';
+import MobileMenuLink from './MobileMenuLink.astro';
+import { getContent } from '../../../utils/content';
+
+/*
+  SIDE PANEL WITH THE SECTION LINKS AND THE CONTACT BUTTONS, BELOW THE LARGE BREAKPOINT
+  IT IS A NATIVE POPOVER: THE HEADER'S MENU BUTTON OPENS IT, AND ESCAPE OR THE CLOSE BUTTON CLOSE IT
+  `scripts/navigation.ts` CLOSES IT AFTER A LINK, FADES ITS ITEMS IN, KEEPS THE PAGE BEHIND IT STILL WHILE IT IS OPEN AND
+  KEEPS THE KEYBOARD INSIDE IT (TAB NEVER REACHES THE PAGE IT COVERS)
+*/
+const { links: navigationLinks, mobileLabel } = await getContent('navigation');
+const { closeMenuLabel, menuContactPrompt } = await getContent('header');
+---
+
+<div
+  id = 'mobile-menu'
+  popover
+  class = 'mobile-menu m-0 ml-auto h-dvh max-h-none w-[min(24rem,100%)] border-l border-line-1 bg-background text-text lg:hidden'
+>
+  
+  <div class = 'flex h-full flex-col'>
+    
+    <div class = 'flex h-16 items-center justify-between border-b border-line-1 px-5'>
+      
+      <Wordmark />
+      
+      <IconButton
+        label = {closeMenuLabel}
+        icon = 'tabler:x'
+        popovertarget = 'mobile-menu'
+        popovertargetaction = 'hide'
+      />
+      
+    </div>
+    
+    <!-- THE ONLY PART THAT SCROLLS WHILE THE MENU IS OPEN (`data-menu-list`, READ BY `scripts/navigation.ts`) -->
+    <nav aria-label = {mobileLabel} class = 'flex-1 overflow-y-auto overscroll-contain px-3 py-4' data-menu-list>
+      
+      <ul class = 'grid gap-1'>
+        {navigationLinks.map((link) => <MobileMenuLink {...link} />)}
+      </ul>
+      
+    </nav>
+    
+    <!-- CONTACT BLOCK PINNED TO THE BOTTOM OF THE MENU -->
+    <div class = 'border-t border-line-1 bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]'>
+      
+      <p class = 'text-sm text-muted'>{menuContactPrompt}</p>
+      
+      <PhoneNumberLink class = 'mt-0.5 block text-xl font-semibold tracking-tight tabular-nums' />
+      
+      <ContactActions class = 'mt-4 grid grid-cols-2 gap-3' />
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+<style>
+  .mobile-menu::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+  
+  /*
+    THE PANEL SLIDES IN FROM THE RIGHT WHILE THE BACKDROP FADES IN, BOTH WITH THE CURVE OF `--ease-out-soft`
+    (WRITTEN OUT BECAUSE THE BACKDROP MAY NOT INHERIT THE PAGE VARIABLES)
+    ON CLOSE, BOTH STAY IN THE TOP LAYER UNTIL THEY FINISH
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu {
+      transition:
+        translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        overlay 0.35s allow-discrete,
+        display 0.35s allow-discrete;
+      translate: 100% 0;
+    }
+    
+    .mobile-menu:popover-open {
+      translate: 0 0;
+    }
+    
+    .mobile-menu::backdrop {
+      transition:
+        opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        overlay 0.35s allow-discrete,
+        display 0.35s allow-discrete;
+      opacity: 0;
+    }
+    
+    .mobile-menu:popover-open::backdrop {
+      opacity: 1;
+    }
+    
+    @starting-style {
+      .mobile-menu:popover-open {
+        translate: 100% 0;
+      }
+      
+      .mobile-menu:popover-open::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+</style>

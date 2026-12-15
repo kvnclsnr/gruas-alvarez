@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Icon } from 'astro-icon/components';
+import type { IconName } from '../../types/icon';
+
+/*
+  SQUARE BUTTON WITH AN ICON AND AN ACCESSIBLE LABEL (THEME TOGGLE, MENU, PHOTO VIEWER CONTROLS)
+  PASS `icon` FOR A SINGLE ICON, OR PUT CUSTOM CONTENT IN THE DEFAULT SLOT
+  EXTRA ATTRIBUTES (`popovertarget`, `data-*`) GO STRAIGHT TO THE <button>
+  EVERY ONE ANSWERS THE SAME WAY: A QUIET SHADE ON HOVER, AND A SMALL SINK WHILE PRESSED (`pressable`, `styles/global.css`),
+  A LITTLE DEEPER THAN THE WIDER BUTTONS SO IT READS AT THIS SIZE
+*/
+interface Props extends HTMLAttributes<'button'> {
+  label: string;
+  icon?: IconName;
+}
+
+const { label, icon, class: extraClasses, ...attributes } = Astro.props;
+---
+
+<button
+  type = 'button'
+  class:list = {[
+    'pressable grid size-10 place-items-center rounded-control border border-line-1 bg-background [--press-scale:0.92]',
+    'hover:border-line-2 hover:bg-surface pressed:border-line-2 pressed:bg-surface',
+    extraClasses,
+  ]}
+  aria-label = {label}
+  {...attributes}
+>
+  
+  {icon && <Icon name = {icon} class = 'size-4.5' aria-hidden = 'true' />}
+  
+  <slot />
+  
+</button>

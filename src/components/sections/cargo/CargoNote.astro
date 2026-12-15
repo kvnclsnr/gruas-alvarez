@@ -1,0 +1,22 @@
+---
+import { getContent } from '../../../utils/content';
+
+/*
+  CLOSING NOTE OF THE CARGO GRID, IN A QUIET PANEL: WHAT TO TELL US BEFORE MOVING MACHINERY (`note` OF `cargo.md`)
+  A LABEL IN THE FIRST COLUMN AND THE NOTE IN THE REST (FROM THE LARGE BREAKPOINT), WITH THE SAME GAPS AS THE CATEGORIES
+*/
+const { note } = await getContent('cargo');
+---
+
+<div
+  class = 'mt-10 grid gap-y-2 rounded-2xl bg-surface border border-line-1 p-5 sm:mt-14 sm:gap-x-5 sm:p-8 lg:grid-cols-4 lg:gap-x-6'
+  data-reveal
+>
+  
+  <p class = 'text-base font-semibold tracking-tight lg:text-lg'>{note.title}</p>
+  
+  <p class = 'text-muted text-pretty lg:col-span-3'>
+    {note.text}
+  </p>
+  
+</div>

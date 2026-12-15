@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/*
+  APPLE-GREEN TEXT. IN THE LIGHT THEME IT SITS INSIDE AN INK BOX SO THE GREEN READS ON THE LIGHT BACKGROUND;
+  IN THE DARK THEME ONLY THE GREEN TEXT IS LEFT
+  
+  THE BOX IS ITS OWN LAYER BEHIND THE TEXT, SO THE THEME SWITCH CAN FADE IT WITHOUT FADING THE TEXT
+  THE PADDING NEVER CHANGES (NO LAYOUT WORK WHILE SWITCHING): IN THE DARK THEME THE TEXT MOVES BACK BY
+  THE LEFT PADDING, SO IT LINES UP LIKE PLAIN TEXT
+  
+  THE PADDING IS IN EM UNITS SO THE BOX KEEPS ITS PROPORTIONS AT ANY FONT SIZE, AND A LINE HEIGHT OF 1
+  KEEPS THE BOX CLOSE TO THE SURROUNDING LINE. `scripts/theme.ts` FINDS THE TEXT THROUGH `data-highlight-text`
+*/
+type Props = HTMLAttributes<'span'>;
+
+const { class: extraClasses, ...attributes } = Astro.props;
+---
+
+<span
+  class:list = {['relative inline-block px-[0.25em] py-[0.125em] leading-none text-apple', extraClasses]}
+  {...attributes}
+>
+  
+  <span class = 'highlight-box absolute inset-0 rounded-[0.25em] bg-ink' aria-hidden = 'true'></span>
+  
+  <span class = 'highlight-text relative inline-block' data-highlight-text><slot /></span>
+  
+</span>
+
+<style>
+  :global([data-theme = 'dark']) .highlight-box {
+    opacity: 0;
+  }
+  
+  :global([data-theme = 'dark']) .highlight-text {
+    translate: -0.25em 0;
+  }
+</style>

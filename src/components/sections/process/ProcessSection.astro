@@ -1,0 +1,33 @@
+---
+import SectionHeading from '../../ui/SectionHeading.astro';
+import ProcessPhoto from './ProcessPhoto.astro';
+import ProcessStepItem from './ProcessStepItem.astro';
+import { getContent } from '../../../utils/content';
+
+// TEXTS, PHOTO AND STEPS FROM `src/data/sections/process.md`
+const { title, description, steps: processSteps } = await getContent('process');
+---
+
+<section id = 'como-funciona' aria-labelledby = 'process-title' class = 'page-section bg-surface'>
+  
+  <div class = 'page-container grid items-center gap-14 lg:grid-cols-2 lg:gap-20'>
+    
+    <ProcessPhoto />
+    
+    <div>
+      
+      <SectionHeading id = 'process-title' title = {title} description = {description} />
+      
+      <ol class = 'mt-10'>
+        {
+          processSteps.map((step, index) => (
+            <ProcessStepItem number = {index + 1} isLast = {index === processSteps.length - 1} {...step} />
+          ))
+        }
+      </ol>
+      
+    </div>
+    
+  </div>
+  
+</section>

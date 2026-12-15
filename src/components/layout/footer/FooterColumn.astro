@@ -1,0 +1,24 @@
+---
+/*
+  A FOOTER COLUMN: A TITLE AND ITS LIST OF LINKS (`FooterLink` ITEMS IN THE DEFAULT SLOT)
+  WITH `navigationLabel` THE COLUMN IS A <nav> LANDMARK WITH THAT ACCESSIBLE NAME
+*/
+interface Props {
+  title: string;
+  navigationLabel?: string;
+}
+
+const { title, navigationLabel } = Astro.props;
+
+const ColumnElement = navigationLabel ? 'nav' : 'div';
+---
+
+<ColumnElement aria-label = {navigationLabel}>
+  
+  <p class = 'font-semibold'>{title}</p>
+  
+  <ul class = 'mt-4 space-y-2.5'>
+    <slot />
+  </ul>
+  
+</ColumnElement>

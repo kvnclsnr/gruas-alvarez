@@ -1,0 +1,33 @@
+---
+/*
+  A LABEL WITH A SHORT VERSION FOR NARROW SCREENS AND A FULL ONE FROM A BREAKPOINT UP
+  (FOR EXAMPLE "WHATSAPP" AND "ESCRIBIR POR WHATSAPP"). ONLY ONE OF THEM IS DISPLAYED, AND READ
+  
+  - `fullFrom`: WHERE THE FULL LABEL STARTS, 'narrow' (24REM, THE NARROWEST PHONES GET THE SHORT ONE)
+    OR 'small' (THE SMALL BREAKPOINT, 40REM)
+*/
+interface Props {
+  shortLabel: string;
+  fullLabel: string;
+  fullFrom: 'narrow' | 'small';
+}
+
+const { shortLabel, fullLabel, fullFrom } = Astro.props;
+
+const breakpointClasses = {
+  narrow: {
+    short: 'min-[24rem]:hidden',
+    full: 'hidden min-[24rem]:inline',
+  },
+  small: {
+    short: 'sm:hidden',
+    full: 'hidden sm:inline',
+  },
+};
+
+const { short: shortClasses, full: fullClasses } = breakpointClasses[fullFrom];
+---
+
+<span class = {shortClasses}>{shortLabel}</span>
+
+<span class = {fullClasses}>{fullLabel}</span>

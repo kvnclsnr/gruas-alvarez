@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import ActionLink from '../ui/ActionLink.astro';
+import { getBusiness } from '../../utils/business';
+import { getContent } from '../../utils/content';
+
+/*
+  THE PAIR OF CONTACT BUTTONS: CALL (PRIMARY) AND WHATSAPP (SECONDARY)
+  USED IN THE HERO, THE MOBILE MENU, THE MOBILE CONTACT BAR AND THE CONTACT CARD; EACH PLACE SETS ITS OWN LAYOUT THROUGH `class`
+  THE LABELS COME FROM `contact-actions.md`; THE `call-label` AND `whatsapp-label` SLOTS REPLACE THEM (THE HERO GIVES WHATSAPP
+  A LONGER ONE)
+  EXTRA ATTRIBUTES (`data-intro`, `data-hero-contact-actions`) GO TO THE WRAPPER
+*/
+type Props = HTMLAttributes<'div'>;
+
+const { class: extraClasses, ...attributes } = Astro.props;
+
+const business = await getBusiness();
+const { callLabel, whatsappLabel } = await getContent('contactActions');
+---
+
+<div class:list = {[extraClasses]} {...attributes}>
+  
+  <ActionLink href = {business.phone.href} icon = 'tabler:phone' size = 'large'>
+    <slot name = 'call-label'>{callLabel}</slot>
+  </ActionLink>
+  
+  <ActionLink href = {business.whatsapp.href} icon = 'tabler:brand-whatsapp' size = 'large' variant = 'secondary'>
+    <slot name = 'whatsapp-label'>{whatsappLabel}</slot>
+  </ActionLink>
+  
+</div>

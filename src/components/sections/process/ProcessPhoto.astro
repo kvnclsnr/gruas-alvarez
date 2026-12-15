@@ -1,0 +1,36 @@
+---
+import FramedPhoto from '../../ui/FramedPhoto.astro';
+import { getContent } from '../../../utils/content';
+import { photoSizes } from '../../../utils/photoImages';
+import { resolvePhoto } from '../../../utils/photos';
+
+/*
+  PROCESS PHOTO OVER TWO STEPPED GREEN LAYERS THAT PEEK OUT ONLY BELOW IT: THE FIRST, WIDER, IN THE SOLID ACCENT;
+  THE SECOND, NARROWER AND SOFTER. THEY SIT BEHIND THE PHOTO AND THEIR SIDES STAY INSIDE ITS ROUNDED CORNERS
+  
+  AS THE PHOTO APPEARS (`data-reveal`) THE LAYERS GROW DOWN FROM THE PHOTO'S EDGE, ONE AFTER THE OTHER
+  (`data-reveal-part`, `scripts/scrollReveal.ts`)
+  THE PHOTO AND ITS DESCRIPTION COME FROM `src/data/sections/process.md`
+*/
+const processPhoto = resolvePhoto((await getContent('process')).photo);
+---
+
+<div class = 'relative isolate' data-reveal>
+  
+  <span
+    class = 'pointer-events-none absolute top-[calc(100%+0.625rem)] inset-x-8 -z-20 h-2.5 origin-top rounded-b-2xl bg-apple/35 sm:top-[calc(100%+0.75rem)] sm:inset-x-12 sm:h-3 dark:bg-apple/30'
+    aria-hidden = 'true'
+    data-reveal-part = 'draw-y'
+    data-reveal-delay = '0.36'
+  ></span>
+  
+  <span
+    class = 'pointer-events-none absolute top-full inset-x-4 -z-10 h-2.5 origin-top rounded-b-2xl bg-apple sm:inset-x-6 sm:h-3'
+    aria-hidden = 'true'
+    data-reveal-part = 'draw-y'
+    data-reveal-delay = '0.18'
+  ></span>
+  
+  <FramedPhoto photo = {processPhoto} sizes = {photoSizes.process} />
+  
+</div>

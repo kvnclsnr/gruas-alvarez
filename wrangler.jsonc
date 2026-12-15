@@ -1,0 +1,11 @@
+// CLOUDFLARE WORKERS: THE SITE IS STATIC, SO THE WORKER ONLY SERVES THE FILES THAT `pnpm build` LEAVES IN `dist/`, WITH NO CODE OF ITS OWN
+{
+  "name": "gruas-alvarez",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+
+    // AN ADDRESS WITH NO FILE, NESTED OR NOT, GETS `dist/404.html` (THE PAGE OF `src/pages/404.astro`) WITH THE 404 STATUS
+    "not_found_handling": "404-page"
+  }
+}

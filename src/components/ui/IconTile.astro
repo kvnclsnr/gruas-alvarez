@@ -1,0 +1,63 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { IconName } from '../../types/icon';
+
+/*
+  SMALL SQUARE TILE HOLDING AN ICON, OR SHORT CONTENT SUCH AS A STEP NUMBER (DEFAULT SLOT)
+  
+  - `size`: 'medium' (2.5REM: MOBILE MENU, STEP NUMBERS, HERO PHONE CARD) OR 'large' (3REM: SERVICES AND PAYMENTS)
+  - `tone`: 'neutral' (PAGE BACKGROUND, THIN BORDER) OR 'apple' (THE SOLID APPLE-GREEN FACE OF THE MAIN BUTTONS, WITH AN INK ICON)
+  - `hasTightCorners`: A SMALLER CORNER RADIUS, FOR A TILE SET INSIDE A CARD (THE HERO PHONE CARD)
+*/
+interface Props {
+  icon?: IconName;
+  size?: 'medium' | 'large';
+  tone?: 'neutral' | 'apple';
+  hasTightCorners?: boolean;
+  class?: string;
+}
+
+const {
+  icon,
+  size = 'medium',
+  tone = 'neutral',
+  hasTightCorners = false,
+  class: extraClasses,
+} = Astro.props;
+
+const sizeClasses = {
+  medium: 'size-10',
+  large: 'size-12',
+};
+
+const cornerClasses = {
+  medium: 'rounded-control',
+  large: 'rounded-xl',
+};
+
+const iconSizeClasses = {
+  medium: 'size-5',
+  large: 'size-6',
+};
+
+const toneClasses = {
+  neutral: 'border-line-1 bg-background text-text',
+  apple: 'apple-surface',
+};
+---
+
+<span
+  class:list = {[
+    'grid shrink-0 place-items-center border',
+    sizeClasses[size],
+    hasTightCorners ? 'rounded-lg' : cornerClasses[size],
+    toneClasses[tone],
+    extraClasses,
+  ]}
+>
+  
+  {icon && <Icon name = {icon} class = {iconSizeClasses[size]} aria-hidden = 'true' />}
+  
+  <slot />
+  
+</span>

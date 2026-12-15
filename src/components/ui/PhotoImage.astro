@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Image } from 'astro:assets';
+import type { Photo } from '../../types/content';
+import { photoImageOptions } from '../../utils/photoImages';
+
+/*
+  THE <img> OF A PHOTO, WITH ITS DESCRIPTION, ITS PIXEL SIZE AND ITS WEBP COPIES (`utils/photoImages.ts`)
+  `sizes` IS THE WIDTH IT TAKES ON SCREEN, SO THE BROWSER DOWNLOADS ONLY THE COPY IT NEEDS
+  IT LOADS LAZILY UNLESS `isPriority` IS SET (THE HERO PHOTO, ALSO PRELOADED IN THE PAGE HEAD)
+  EXTRA ATTRIBUTES (`class`, `draggable`, `data-*`) GO STRAIGHT TO THE <img>
+*/
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'sizes' | 'alt' | 'width' | 'height'> {
+  photo: Photo;
+  sizes: string;
+  isPriority?: boolean;
+}
+
+const { photo, sizes, isPriority = false, ...attributes } = Astro.props;
+---
+
+<Image
+  src = {photo.image}
+  alt = {photo.alt}
+  sizes = {sizes}
+  priority = {isPriority}
+  {...photoImageOptions}
+  {...attributes}
+/>

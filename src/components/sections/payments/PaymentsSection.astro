@@ -1,0 +1,22 @@
+---
+import SectionHeading from '../../ui/SectionHeading.astro';
+import PaymentMethodItem from './PaymentMethodItem.astro';
+import { getContent } from '../../../utils/content';
+
+// TEXTS AND PAYMENT METHODS FROM `src/data/sections/payments.md`
+const { title, description, methods: paymentMethods } = await getContent('payments');
+---
+
+<section id = 'pagos' aria-labelledby = 'payments-title' class = 'page-section bg-surface'>
+  
+  <div class = 'page-container grid items-center gap-10 lg:grid-cols-2 lg:gap-20'>
+    
+    <SectionHeading id = 'payments-title' title = {title} description = {description} />
+    
+    <ul class = 'grid gap-3 sm:grid-cols-2'>
+      {paymentMethods.map((method) => <PaymentMethodItem {...method} />)}
+    </ul>
+    
+  </div>
+  
+</section>

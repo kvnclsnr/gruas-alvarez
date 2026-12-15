@@ -1,0 +1,37 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Question } from '../../../types/content';
+
+/*
+  ONE QUESTION AS A NATIVE <details> DISCLOSURE: KEYBOARD AND SCREEN READER SUPPORT COME FROM THE BROWSER
+  `scripts/questions.ts` ANIMATES THE ANSWER'S HEIGHT AND THE CHEVRON'S TURN THROUGH THE DATA ATTRIBUTES
+  PRESSED (`data-pressed` ON THE <summary>), THE CHEVRON'S BOX SINKS A LITTLE; IT TURNS INSIDE IT, SO THE TWO NEVER MEET
+*/
+type Props = Question;
+
+const { question, answer } = Astro.props;
+---
+
+<details class = 'group border-b first:border-t border-line-1' data-question data-reveal>
+  
+  <summary class = 'flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium [&::-webkit-details-marker]:hidden'>
+    {question}
+    
+    <!-- MUTED CHEVRON THAT TURNS OVER WHILE THE ANSWER IS OPEN -->
+    <span
+      class = 'grid size-8 shrink-0 place-items-center text-muted transition-[color,scale,opacity] duration-(--state-out-duration) ease-out-soft group-hover:text-text group-open:text-text in-data-pressed:text-text in-data-pressed:duration-(--press-duration) motion-safe:in-data-pressed:scale-[0.85] motion-reduce:in-data-pressed:opacity-70'
+      aria-hidden = 'true'
+    >
+      <Icon
+        name = 'tabler:chevron-down'
+        class = 'size-4.5 group-open:rotate-180'
+        data-question-chevron
+      />
+    </span>
+  </summary>
+  
+  <div data-question-answer>
+    <p class = 'max-w-prose pb-6 text-muted'>{answer}</p>
+  </div>
+  
+</details>

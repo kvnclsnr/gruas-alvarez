@@ -1,0 +1,24 @@
+---
+import FramedPhoto from '../../ui/FramedPhoto.astro';
+import TiltedAccentFrame from '../../ui/TiltedAccentFrame.astro';
+import HeroPhoneCard from './HeroPhoneCard.astro';
+import { getContent } from '../../../utils/content';
+import { photoSizes } from '../../../utils/photoImages';
+import { resolvePhoto } from '../../../utils/photos';
+
+/*
+  HERO PHOTO WITH THE PHONE CARD ON ITS CORNER
+  BEHIND IT, AN APPLE-GREEN COPY OF THE FRAME, TILTED FROM ITS CENTER, PEEKS OUT AT THE CORNERS (`TiltedAccentFrame`;
+  `scripts/heroIntro.ts` TURNS IT INTO PLACE AS THE PHOTO APPEARS)
+  THE PHOTO AND ITS DESCRIPTION COME FROM `src/data/sections/hero.md`; IT IS ALSO PRELOADED IN THE PAGE HEAD
+*/
+const heroPhoto = resolvePhoto((await getContent('hero')).photo);
+---
+
+<TiltedAccentFrame data-intro data-intro-photo>
+  
+  <FramedPhoto photo = {heroPhoto} sizes = {photoSizes.hero} isPriority />
+  
+  <HeroPhoneCard />
+  
+</TiltedAccentFrame>

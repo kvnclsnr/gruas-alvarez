@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MobileContactBar from '../components/layout/MobileContactBar.astro';
+import SiteFooter from '../components/layout/footer/SiteFooter.astro';
+import SiteHeader from '../components/layout/header/SiteHeader.astro';
+import CargoSection from '../components/sections/cargo/CargoSection.astro';
+import ContactSection from '../components/sections/contact/ContactSection.astro';
+import HeroSection from '../components/sections/hero/HeroSection.astro';
+import PaymentsSection from '../components/sections/payments/PaymentsSection.astro';
+import ProcessSection from '../components/sections/process/ProcessSection.astro';
+import QuestionsSection from '../components/sections/questions/QuestionsSection.astro';
+import GoogleReviewSection from '../components/sections/review/GoogleReviewSection.astro';
+import ServicesSection from '../components/sections/services/ServicesSection.astro';
+import { getContent } from '../utils/content';
+
+// THE TAB TITLE AND THE DESCRIPTION SEARCH ENGINES SHOW (`src/data/site/seo.md`)
+const { title, description } = await getContent('seo');
+---
+
+<BaseLayout title = {title} description = {description}>
+  
+  <SiteHeader />
+  
+  <main id = 'contenido'>
+    
+    <HeroSection />
+    
+    <ServicesSection />
+    
+    <CargoSection />
+    
+    <ProcessSection />
+    
+    <QuestionsSection />
+    
+    <PaymentsSection />
+    
+    <GoogleReviewSection />
+    
+    <ContactSection />
+    
+  </main>
+  
+  <SiteFooter />
+  
+  <MobileContactBar />
+  
+</BaseLayout>
+
+<script>
+  import { setupPressFeedback } from '../scripts/pressFeedback';
+  import { setupScrollReveal } from '../scripts/scrollReveal';
+
+  setupPressFeedback();
+  setupScrollReveal();
+</script>

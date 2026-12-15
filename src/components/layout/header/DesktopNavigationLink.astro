@@ -1,0 +1,21 @@
+---
+import type { NavigationLink } from '../../../types/content';
+
+/*
+  ONE LINK OF THE DESKTOP NAVIGATION. `scripts/navigation.ts` MARKS IT WHILE THE SLIDING PILL SITS UNDER IT
+  PRESSED, ITS LABEL SINKS A LITTLE INSIDE THE PILL (`pressable`)
+*/
+type Props = Pick<NavigationLink, 'href' | 'label'>;
+
+const { href, label } = Astro.props;
+---
+
+<li>
+  <a
+    href = {href}
+    class = 'relative block rounded-control px-3.5 py-2 text-base font-medium text-muted pressable [--press-scale:0.96] hover:text-text data-[under-indicator=true]:text-ink'
+    data-nav-link
+  >
+    {label}
+  </a>
+</li>

@@ -1,0 +1,33 @@
+---
+import AccentUnderline from './AccentUnderline.astro';
+import Highlight from './Highlight.astro';
+import type { RichTextSegment } from '../../types/content';
+import { startsWithPunctuation } from '../../utils/contentSchemas';
+
+/*
+  A TEXT FROM THE CONTENT WITH PARTS STYLED APART (`richTextSchema`): EACH PART IN ORDER, PLAIN OR IN ITS OWN COMPONENT
+  - `highlight`: APPLE-GREEN TEXT IN AN INK BOX (`Highlight.astro`), LIKE «Santa Marta»
+  - `underline`: THE APPLE-GREEN LINE THAT DRAWS UNDER THE WORDS (`AccentUnderline.astro`), LIKE «reseña»
+  THE PARTS ARE JOINED WITH ONE SPACE, EXCEPT BEFORE A PART THAT STARTS WITH A PUNCTUATION MARK
+*/
+interface Props {
+  segments: readonly RichTextSegment[];
+}
+
+const { segments } = Astro.props;
+---
+
+{
+  segments.map(({ text, style }, index) => (
+    <Fragment>
+      {index > 0 && !startsWithPunctuation(text) && ' '}
+      {style === 'highlight' ? (
+        <Highlight>{text}</Highlight>
+      ) : style === 'underline' ? (
+        <AccentUnderline>{text}</AccentUnderline>
+      ) : (
+        text
+      )}
+    </Fragment>
+  ))
+}

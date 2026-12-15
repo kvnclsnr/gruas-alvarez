@@ -1,0 +1,122 @@
+---
+import '../styles/global.css';
+import SeoHead from '../components/seo/SeoHead.astro';
+import StructuredData from '../components/seo/StructuredData.astro';
+import { getImage } from 'astro:assets';
+import { getContent } from '../utils/content';
+import { resolvePhoto } from '../utils/photos';
+import { photoImageOptions, photoSizes } from '../utils/photoImages';
+import { themeBackgroundColors } from '../styles/themeColors';
+
+/*
+  `isIndexable`: THE HOME PAGE (THE DEFAULT). A PAGE THAT IS NOT (THE 404) IS KEPT OUT OF SEARCH ENGINES (`SeoHead.astro`), AND
+  CARRIES NEITHER THE SEARCH ENGINE DATA OF THE BUSINESS NOR THE PRELOAD OF THE HERO PHOTO, WHICH IT DOES NOT SHOW
+*/
+interface Props {
+  title: string;
+  description: string;
+  isIndexable?: boolean;
+}
+
+const { title, description, isIndexable = true } = Astro.props;
+
+const { skipLinkLabel } = await getContent('header');
+
+// THE SAME COPIES AS THE HERO'S <img> (SAME OPTIONS, SAME FILES), SO THE BROWSER STARTS ON THE RIGHT ONE BEFORE IT READS THE BODY
+const getHeroImage = async () => {
+  const heroPhoto = resolvePhoto((await getContent('hero')).photo);
+  
+  return getImage({ src: heroPhoto.image, sizes: photoSizes.hero, ...photoImageOptions });
+};
+
+const heroImage = isIndexable ? await getHeroImage() : null;
+---
+
+<!doctype html>
+<html lang = 'es-CO'>
+  
+  <head>
+    
+    <meta charset = 'utf-8' />
+    <meta name = 'viewport' content = 'width=device-width, initial-scale=1' />
+    <meta name = 'theme-color' content = {themeBackgroundColors.light} />
+    
+    <SeoHead title = {title} description = {description} isIndexable = {isIndexable} />
+    
+    {
+      heroImage && (
+        <link
+          rel = 'preload'
+          as = 'image'
+          imagesrcset = {heroImage.srcSet.attribute}
+          imagesizes = {photoSizes.hero}
+          fetchpriority = 'high'
+        />
+      )
+    }
+    
+    {isIndexable && <StructuredData description = {description} />}
+    
+    <!--
+      RUNS BEFORE PAINT SO THE PAGE NEVER FLASHES THE WRONG THEME, AND HIDES THE ANIMATED ELEMENTS ONLY WHEN MOTION IS ALLOWED
+      IT ALSO SETS THE BROWSER BAR COLOR OF THAT THEME (`themeBackgroundColors`, PASSED IN THROUGH `define:vars`)
+      IT IS INLINE, SO IT CANNOT IMPORT: THE 'theme' STORAGE KEY AND THE CLASS NAMES MUST MATCH `scripts/theme.ts`,
+      `scripts/heroIntro.ts`, `scripts/scrollReveal.ts` AND `styles/global.css`
+    -->
+    <script is:inline define:vars = {{ themeBackgroundColors }}>
+      (() => {
+        const root = document.documentElement;
+        let savedTheme = null;
+        
+        try {
+          savedTheme = localStorage.getItem('theme');
+        } catch {}
+        
+        const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = savedTheme ?? (prefersDark ? 'dark' : 'light');
+        
+        root.dataset.theme = theme;
+        
+        const themeColor = themeBackgroundColors[theme] ?? themeBackgroundColors.light;
+        
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
+        
+        const prefersMotion = matchMedia(
+          '(prefers-reduced-motion: no-preference)',
+        ).matches;
+        
+        if (prefersMotion) {
+          root.classList.add('motion-ready', 'reveal-ready');
+          
+          // SAFETY NET: NEVER LEAVE CONTENT HIDDEN IF THE INTRO SCRIPT FAILS
+          setTimeout(() => root.classList.remove('motion-ready'), 3000);
+          
+          // SCROLL REVEALS RUN LATER; IF THEIR SCRIPT NEVER LOADS, SHOW EVERYTHING
+          // A SCRIPT THAT FAILS TO LOAD (OR ONE OF ITS IMPORTS) SHOWS THE HERO AT ONCE TOO, WITHOUT WAITING FOR THE SAFETY NET
+          addEventListener('error', (event) => {
+            root.classList.remove('reveal-ready');
+            
+            if (event.target instanceof HTMLScriptElement) {
+              root.classList.remove('motion-ready');
+            }
+          }, true);
+        }
+      })();
+    </script>
+    
+  </head>
+  
+  <body>
+    
+    <a
+      href = '#contenido'
+      class = 'sr-only z-50 rounded-md bg-text px-4 py-3 font-semibold text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3'
+    >
+      {skipLinkLabel}
+    </a>
+    
+    <slot />
+    
+  </body>
+  
+</html>

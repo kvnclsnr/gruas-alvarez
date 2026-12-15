@@ -1,0 +1,33 @@
+---
+import SectionHeading from '../../ui/SectionHeading.astro';
+import QuestionItem from './QuestionItem.astro';
+import { getContent } from '../../../utils/content';
+
+// TEXTS AND QUESTIONS FROM `src/data/sections/questions.md`
+const { title, description, items: questions } = await getContent('questions');
+---
+
+<section id = 'preguntas' aria-labelledby = 'questions-title' class = 'page-section'>
+  
+  <div class = 'page-container grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20'>
+    
+    <SectionHeading
+      id = 'questions-title'
+      title = {title}
+      description = {description}
+      class = 'lg:sticky lg:top-28 lg:self-start'
+    />
+    
+    <div>
+      {questions.map((question) => <QuestionItem {...question} />)}
+    </div>
+    
+  </div>
+  
+</section>
+
+<script>
+  import { setupQuestions } from '../../../scripts/questions';
+  
+  setupQuestions();
+</script>

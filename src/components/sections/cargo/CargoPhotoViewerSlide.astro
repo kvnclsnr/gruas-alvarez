@@ -1,0 +1,97 @@
+---
+import { getImage } from 'astro:assets';
+import type { Photo } from '../../../types/content';
+import { getContent } from '../../../utils/content';
+import { getViewerPhotoSizes, photoImageOptions } from '../../../utils/photoImages';
+import { fillTemplate, splitTemplate } from '../../../utils/templates';
+
+/*
+  ONE SLIDE OF THE PHOTO VIEWER (`CargoPhotoViewer.astro`): A CATEGORY'S PHOTO, WHOLE, AND ITS CAPTION (NAME AND, WITH SEVERAL
+  PHOTOS, ITS POSITION) ON AN INK CARD OVER THE PHOTO'S LOWER LEFT CORNER, LIKE THE PHONE CARD OF THE HERO
+  
+  IT IS AS WIDE AS ITS OWN PHOTO ALLOWS (`--photo-ratio`, SEE THE VIEWER'S STYLES) AND STARTS INERT:
+  `scripts/photoViewer/photoViewer.ts` PLACES IT IN THE CAROUSEL AND MAKES IT THE ONE ON SHOW
+  
+  THE IMAGE BOX MATCHES ITS PHOTO EXACTLY (`aspect-(--photo-ratio)`), WHICH KEEPS THE ROUNDED CORNERS ON THE PHOTO
+  
+  ITS <img> IS A PLAIN ONE BUILT WITH `getImage`, THE SAME COPIES AS THE THUMBNAILS: THE SCRIPT MOVES, CLIPS AND FADES THIS
+  VERY ELEMENT, AND `getImage` GIVES THE PHOTO'S SIZE WITHOUT TOUCHING THE ORIGINAL (READING IT WOULD SHIP THE ORIGINAL FILE)
+  IT IS LAZY: THE CLOSED VIEWER DOWNLOADS NOTHING, AND THE SCRIPT ASKS FOR THE PHOTOS ONLY WHEN IT OPENS,
+  AT THE SIZE THE VIEWER SHOWS THEM ON THAT SCREEN (`getViewerPhotoSizes`)
+  THE SAME <img> FLIES FROM THE THUMBNAIL AND BACK, SO THERE IS NO SECOND COPY TO HIDE FROM SCREEN READERS;
+  THE SIDE PHOTOS ARE INERT, AND ONLY THE ONE ON SHOW IS READ
+  
+  ITS COUNTER AND WHAT SCREEN READERS HEAR WHEN IT COMES ON SHOW (`data-photo-announcement`) ARE THE `counter` AND
+  `announcement` OF THE VIEWER IN `cargo.md`
+*/
+interface Props {
+  title: string;
+  photo: Photo;
+  position: number;
+  photoCount: number;
+}
+
+const { title, photo, position, photoCount } = Astro.props;
+
+const { viewer } = await getContent('cargo');
+const hasSeveralPhotos = photoCount > 1;
+
+const announcement = hasSeveralPhotos
+  ? fillTemplate(viewer.announcement, { category: title, position, count: photoCount })
+  : title;
+
+const viewerImage = await getImage({ src: photo.image, ...photoImageOptions });
+const width = Number(viewerImage.attributes.width);
+const height = Number(viewerImage.attributes.height);
+---
+
+<div
+  class = 'photo-viewer-slide relative isolate'
+  style = {`--photo-ratio: ${width} / ${height}`}
+  inert
+  data-photo-viewer-slide
+  data-photo-announcement = {announcement}
+>
+  
+  <img
+    src = {viewerImage.src}
+    srcset = {viewerImage.srcSet.attribute}
+    sizes = {getViewerPhotoSizes(width, height)}
+    alt = {photo.alt}
+    width = {width}
+    height = {height}
+    loading = 'lazy'
+    decoding = 'async'
+    draggable = 'false'
+    class = 'block aspect-(--photo-ratio) h-auto w-full rounded-2xl border border-line-1 bg-surface select-none [-webkit-user-drag:none]'
+    data-photo-viewer-image
+  />
+  
+  <div
+    class = 'absolute -bottom-6 left-3 z-10 max-w-[calc(100%-1.5rem)] rounded-xl border border-line-1 bg-ink px-4 py-2.5 text-text sm:left-5'
+    data-photo-viewer-caption
+  >
+    <p class = 'truncate text-apple font-semibold leading-tight tracking-tight'>{title}</p>
+    {
+      hasSeveralPhotos && (
+        <p class = 'mt-0.5 text-xs text-muted tabular-nums'>
+          {
+            splitTemplate(viewer.counter).map((part) => {
+              if (typeof part === 'string') return part;
+              
+              return part.blank === 'position' ? <span class = 'font-semibold text-text'>{position}</span> : photoCount;
+            })
+          }
+        </p>
+      )
+    }
+  </div>
+  
+</div>
+
+<style>
+  /* ONLY THE SLIDE ON SHOW TAKES CLICKS AND TAPS; THE SIDE PHOTOS LET THEM THROUGH TO THE STAGE */
+  .photo-viewer-slide[inert] {
+    pointer-events: none;
+  }
+</style>

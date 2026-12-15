@@ -1,0 +1,169 @@
+---
+import IconButton from '../../ui/IconButton.astro';
+import CargoPhotoViewerSlide from './CargoPhotoViewerSlide.astro';
+import { getCargoCategoriesWithPhotos } from '../../../utils/cargo';
+import { getContent } from '../../../utils/content';
+
+/*
+  PHOTO VIEWER OF "VEHÍCULOS Y CARGA QUE TRANSPORTAMOS": A CAROUSEL OVER A DARK, SEE-THROUGH LAYER IN BOTH THEMES
+  THE PHOTOS AND THEIR CAPTIONS KEEP THE DARK LOOK; THE BUTTONS FOLLOW THE PAGE'S THEME
+  
+  ONE GROUP, AS WIDE AS THE PHOTO ON SHOW:
+  - THE CLOSE BUTTON ABOVE THE PHOTO'S RIGHT CORNER
+  - THE CAROUSEL (STAGE): ONE SLIDE PER PHOTO (`CargoPhotoViewerSlide.astro`), IN THE ORDER OF THE PHOTO BUTTONS OF THE LIST
+    THE PHOTO ON SHOW IS WHOLE, IN THE MIDDLE, WITH ITS CAPTION. THE STAGE SPANS THE WHOLE SCREEN, SO THE PREVIOUS AND THE
+    NEXT PHOTO SHOW AS FAR AS IT REACHES, CUT STRAIGHT BY ITS EDGES
+  - PREVIOUS AND NEXT BELOW THE PHOTO'S RIGHT CORNER, WHERE THE THUMB REACHES ON A PHONE
+  A CLICK OR TAP OUTSIDE THE GROUP CLOSES THE VIEWER
+  
+  IT SITS IN THE TOP LAYER, ABOVE THE STICKY HEADER AND THE MOBILE CONTACT BAR, AND KEEPS CLEAR OF THE BROWSER BARS (DVH)
+  AND THE DEVICE'S SAFE AREAS. `scripts/photoViewer/photoViewer.ts` OPENS IT FROM THE PHOTO BUTTONS, LAYS OUT AND MOVES
+  THE CAROUSEL, AND HANDLES THE KEYS, THE SWIPE AND THE ANIMATIONS
+  ITS PHOTOS ARE THOSE OF `src/data/sections/cargo.md`, AND ITS LABELS THOSE OF ITS `viewer`
+*/
+
+const cargoCategoriesWithPhotos = await getCargoCategoriesWithPhotos();
+const { viewer } = await getContent('cargo');
+
+const photoCount = cargoCategoriesWithPhotos.length;
+---
+
+<dialog
+  class = 'photo-viewer m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-text'
+  aria-label = {viewer.label}
+  data-photo-viewer
+>
+  
+  <!-- THE BRAND INK, SEE-THROUGH: THE PAGE STILL SHOWS BEHIND, A LITTLE MORE IN THE LIGHT THEME -->
+  <div class = 'absolute inset-0 bg-ink/85 dark:bg-ink/75' aria-hidden = 'true' data-photo-viewer-scrim></div>
+  
+  <!-- ANNOUNCES THE NAME AND POSITION OF EACH NEW PHOTO TO SCREEN READERS -->
+  <p class = 'sr-only' aria-live = 'polite' data-photo-viewer-announcer></p>
+  
+  <div class = 'photo-viewer-frame relative grid h-full place-items-center' data-photo-viewer-frame>
+    
+    <div class = 'photo-viewer-group' data-photo-viewer-group>
+      
+      <div class = 'flex h-10 justify-end' data-photo-viewer-chrome>
+        <IconButton
+          label = {viewer.closeLabel}
+          icon = 'tabler:x'
+          data-photo-viewer-close
+        />
+      </div>
+      
+      <div class = 'photo-viewer-stage mt-3 grid' data-theme = 'dark' data-photo-viewer-stage>
+        {
+          cargoCategoriesWithPhotos.map(({ title, photo }, index) => (
+            <CargoPhotoViewerSlide title = {title} photo = {photo} position = {index + 1} {photoCount} />
+          ))
+        }
+      </div>
+      
+      <div class = 'mt-6 flex h-10 justify-end gap-2' data-photo-viewer-chrome>
+        {
+          photoCount > 1 && (
+            <Fragment>
+              <IconButton label = {viewer.previousLabel} icon = 'tabler:chevron-left' data-photo-viewer-previous />
+              <IconButton label = {viewer.nextLabel} icon = 'tabler:chevron-right' data-photo-viewer-next />
+            </Fragment>
+          )
+        }
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</dialog>
+
+<style>
+  /* THE SCRIM IS THE VIEWER'S OWN LAYER, SO THE BROWSER'S BACKDROP STAYS CLEAR */
+  .photo-viewer::backdrop {
+    background: transparent;
+  }
+  
+  /*
+    THE FRAME IS A SIZE CONTAINER: THE ROOM IT LEAVES SETS HOW LARGE THE PHOTO CAN BE
+    ITS PADDING KEEPS EVERYTHING CLEAR OF THE TOP AND BOTTOM OF THE SCREEN AND OF THE SAFE AREAS;
+    AT THE SIDES THE CAROUSEL REACHES THE SCREEN'S EDGES
+  */
+  .photo-viewer-frame {
+    container-type: size;
+    padding:
+      max(1rem, env(safe-area-inset-top))
+      env(safe-area-inset-right)
+      max(1rem, env(safe-area-inset-bottom))
+      env(safe-area-inset-left);
+    touch-action: pinch-zoom;
+  }
+  
+  @media (width >= 40rem) {
+    .photo-viewer-frame {
+      padding-block: max(2rem, env(safe-area-inset-top)) max(2rem, env(safe-area-inset-bottom));
+    }
+  }
+  
+  /*
+    `--peek`: THE ROOM KEPT AT EACH SIDE FOR THE PREVIOUS AND THE NEXT PHOTO WHEN THE PHOTO'S SIZE IS WORKED OUT (WHERE THE
+    SCREEN HAS MORE ROOM, THEY SHOW FURTHER). `--gap`: THE SPACE BETWEEN PHOTOS
+    `--controls-height`: THE 2.5REM CLOSE ROW, ITS 0.75REM GAP, THE 1.5REM GAP AND THE 2.5REM ROW OF ARROWS
+    
+    A PHOTO IS AS LARGE AS IT CAN BE WHILE KEEPING ITS PROPORTIONS (`--photo-ratio`, WIDTH / HEIGHT): WITHIN THE WIDTH LEFT
+    AFTER THE PEEKS AND GAPS, THE HEIGHT LEFT AFTER THE CONTROLS, AND 68REM
+    THE GROUP TAKES THE SIZE OF THE PHOTO ON SHOW (THE SCRIPT SETS ITS RATIO)
+  */
+  .photo-viewer-group {
+    --peek: 1.5rem;
+    --gap: 0.75rem;
+    --controls-height: 7.25rem;
+    
+    width: var(--photo-width);
+  }
+  
+  /* WORKED OUT ON EACH SLIDE TOO, SO EACH PHOTO KEEPS ITS OWN PROPORTIONS */
+  .photo-viewer-group,
+  .photo-viewer-stage > :global(.photo-viewer-slide) {
+    --photo-width: min(
+      100cqw - 2 * (var(--peek) + var(--gap)),
+      (100cqh - var(--controls-height)) * var(--photo-ratio),
+      68rem
+    );
+  }
+  
+  @media (width >= 40rem) {
+    .photo-viewer-group {
+      --peek: 3rem;
+      --gap: 1rem;
+    }
+  }
+  
+  @media (width >= 64rem) {
+    .photo-viewer-group {
+      --peek: 5rem;
+      --gap: 1.5rem;
+    }
+  }
+  
+  /*
+    THE CAROUSEL'S WINDOW: THE WHOLE WIDTH OF THE FRAME (THE SCREEN, INSIDE ITS SAFE AREAS), CENTERED ON THE GROUP
+    ITS COLUMN GAP IS THE GAP BETWEEN PHOTOS, READ BY THE SCRIPT, WHICH CUTS THE PHOTOS STRAIGHT AT ITS SIDES
+  */
+  .photo-viewer-stage {
+    margin-inline: calc((var(--photo-width) - 100cqw) / 2);
+    column-gap: var(--gap);
+  }
+  
+  /* THE SLIDES SHARE ONE CELL, EACH AS LARGE AS ITS OWN PHOTO */
+  .photo-viewer-stage > :global(.photo-viewer-slide) {
+    grid-area: 1 / 1;
+    place-self: center;
+    width: var(--photo-width);
+  }
+</style>
+
+<script>
+  import { setupPhotoViewer } from '../../../scripts/photoViewer/photoViewer';
+  
+  setupPhotoViewer();
+</script>

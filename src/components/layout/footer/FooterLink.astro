@@ -1,0 +1,88 @@
+---
+import { getContent } from '../../../utils/content';
+import { getLinkTargetAttributes, isExternalLink } from '../../../utils/links';
+
+/*
+  ONE FOOTER LINK. LINKS TO OTHER SITES (WHATSAPP) OPEN IN A NEW TAB
+  ON HOVER AND KEYBOARD FOCUS ITS TEXT DARKENS AND AN APPLE-GREEN LINE DRAWS ITSELF UNDER IT FROM LEFT TO RIGHT, LIKE THE
+  UNDERLINES OF THE TITLES (`AccentUnderline.astro`); WHEN THE POINTER LEAVES, THE LINE GATHERS BACK TO ITS START AS IT FADES
+  A TAP ON A PHONE SHOWS IT FOR THE MOMENT OF THE PRESS ONLY (`data-pressed`, `scripts/pressFeedback.ts`), SO IT NEVER STAYS ON
+*/
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+
+const { newTabNotice } = await getContent('contactActions');
+---
+
+<li>
+  <a href = {href} {...getLinkTargetAttributes(href)} class = 'footer-link text-muted'>
+    <slot />
+    {isExternalLink(href) && <span class = 'sr-only'> {newTabNotice}</span>}
+  </a>
+</li>
+
+<style>
+  /* THE LINE KEEPS THE PROPORTIONS OF THE TITLES' UNDERLINE: AS THICK AS AN EIGHTH OF THE TEXT, WITH ROUND ENDS */
+  .footer-link {
+    position: relative;
+    transition: color var(--state-out-duration) var(--ease-out-soft);
+  }
+
+  .footer-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.125em;
+    height: 0.125em;
+    border-radius: 9999px;
+    background-color: var(--apple);
+    opacity: 0;
+    scale: 0 1;
+    transform-origin: left;
+    pointer-events: none;
+    transition:
+      scale var(--state-out-duration) var(--ease-out-soft),
+      opacity var(--state-out-duration) var(--ease-out-soft);
+  }
+
+  @media (hover: hover) {
+    .footer-link:hover {
+      color: var(--text);
+      transition-duration: var(--state-in-duration);
+    }
+
+    .footer-link:hover::after {
+      opacity: 1;
+      scale: 1 1;
+      transition-duration: var(--draw-duration), var(--state-in-duration);
+    }
+  }
+
+  .footer-link:focus-visible,
+  .footer-link[data-pressed] {
+    color: var(--text);
+    transition-duration: var(--state-in-duration);
+  }
+
+  .footer-link:focus-visible::after,
+  .footer-link[data-pressed]::after {
+    opacity: 1;
+    scale: 1 1;
+    transition-duration: var(--draw-duration), var(--state-in-duration);
+  }
+
+  /* A TAP IS BRIEF, SO ITS LINE DRAWS FASTER, WHOLE BEFORE IT LETS GO */
+  .footer-link[data-pressed]::after {
+    transition-duration: var(--press-duration);
+  }
+
+  /* WITH REDUCED MOTION THE LINE IS NOT DRAWN: IT FADES IN WHOLE */
+  @media (prefers-reduced-motion: reduce) {
+    .footer-link::after {
+      scale: 1 1;
+    }
+  }
+</style>

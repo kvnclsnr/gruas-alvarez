@@ -1,0 +1,68 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getBusiness } from '../../utils/business';
+
+/*
+  THE VISIBLE PHONE NUMBER (WITHOUT +57) AS A CALL LINK. EACH PLACE GIVES IT ITS OWN TEXT STYLE
+  ON HOVER AND KEYBOARD FOCUS A SMALL OUTGOING-CALL ICON SLIDES IN AFTER THE DIGITS, IN THE QUIET TEXT COLOR, TO SAY THE NUMBER
+  CALLS; PRESSED, THE NUMBER SINKS A LITTLE TOWARDS ITS START (`pressable`) WITH THE ICON SHOWN, ALSO ON A PHONE
+  THE ICON HANGS OUTSIDE THE TEXT, SO THE NUMBER KEEPS ITS PLACE AND ITS SIZE; AT REST IT IS NOT SEEN
+*/
+interface Props {
+  class?: string;
+}
+
+const { class: extraClasses } = Astro.props;
+
+const { phone } = await getBusiness();
+---
+
+<a href = {phone.href} class:list = {['phone-number-link pressable [--press-scale:0.98]', extraClasses]}>
+  <span class = 'relative'>
+    {phone.label}
+    <Icon name = 'tabler:phone-outgoing' class = 'phone-number-icon' aria-hidden = 'true' />
+  </span>
+</a>
+
+<style>
+  .phone-number-link {
+    transform-origin: left center;
+  }
+
+  .phone-number-icon {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 0.6em;
+    height: 0.6em;
+    margin-top: -0.3em;
+    margin-left: 0.4em;
+    color: var(--muted);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--state-out-duration) var(--ease-out-soft),
+      translate var(--state-out-duration) var(--ease-out-soft);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .phone-number-icon {
+      translate: -0.3em 0;
+    }
+  }
+
+  @media (hover: hover) {
+    .phone-number-link:hover .phone-number-icon {
+      opacity: 1;
+      translate: none;
+      transition-duration: var(--state-in-duration);
+    }
+  }
+
+  .phone-number-link:focus-visible .phone-number-icon,
+  .phone-number-link[data-pressed] .phone-number-icon {
+    opacity: 1;
+    translate: none;
+    transition-duration: var(--state-in-duration);
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Icon } from 'astro-icon/components';
+import { getBusiness } from '../../utils/business';
+import { splitTemplate } from '../../utils/templates';
+
+/*
+  THE SERVICE HOURS IN ONE QUIET LINE WITH A CLOCK ICON, FROM `serviceHours` OF `business.md`: ITS `text`, WITH EACH TIME
+  IN A <time> ELEMENT THAT CARRIES THE 24-HOUR VALUE
+  USED NEXT TO THE LOCATION IN THE HERO AND UNDER THE NUMBER IN THE CONTACT CARD; EACH PLACE SETS ITS SPACING AND WEIGHT THROUGH `class`
+*/
+type Props = HTMLAttributes<'p'>;
+
+const { class: extraClasses, ...attributes } = Astro.props;
+const { serviceHours } = await getBusiness();
+
+const times = {
+  opens: { value: serviceHours.opens, label: serviceHours.opensLabel },
+  closes: { value: serviceHours.closes, label: serviceHours.closesLabel },
+};
+---
+
+<p class:list = {['flex items-center gap-2 text-sm text-muted sm:text-base', extraClasses]} {...attributes}>
+  
+  <Icon name = 'tabler:clock' class = 'size-4.5 shrink-0 text-muted sm:size-5' aria-hidden = 'true' />
+  
+  <span>
+    {
+      splitTemplate(serviceHours.text).map((part) => {
+        if (typeof part === 'string') return part;
+        
+        const time = times[part.blank as keyof typeof times];
+        
+        return <time datetime = {time.value}>{time.label}</time>;
+      })
+    }
+  </span>
+  
+</p>

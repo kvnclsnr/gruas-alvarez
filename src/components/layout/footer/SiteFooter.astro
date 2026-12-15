@@ -1,0 +1,52 @@
+---
+import Wordmark from '../Wordmark.astro';
+import FooterColumn from './FooterColumn.astro';
+import FooterLink from './FooterLink.astro';
+import { getBusiness } from '../../../utils/business';
+import { getContent } from '../../../utils/content';
+import { fillTemplate } from '../../../utils/templates';
+
+const business = await getBusiness();
+const { links: navigationLinks } = await getContent('navigation');
+const { whatsappLabel } = await getContent('contactActions');
+const footer = await getContent('footer');
+
+const currentYear = new Date().getFullYear();
+---
+
+<!-- THE EXTRA BOTTOM SPACE ON PHONES KEEPS THE FIXED CONTACT BAR FROM COVERING THE FOOTER -->
+<footer class = 'bg-background pb-(--mobile-contact-bar-height) sm:pb-0'>
+  
+  <div class = 'page-container grid gap-10 py-14 md:grid-cols-[1.5fr_1fr_1fr]'>
+    
+    <div>
+      
+      <Wordmark />
+      
+      <p class = 'mt-2 max-w-xs text-muted'>
+        {footer.tagline}
+      </p>
+      
+    </div>
+    
+    <FooterColumn title = {footer.sectionsTitle} navigationLabel = {footer.sectionsNavigationLabel}>
+      {navigationLinks.map((link) => <FooterLink href = {link.href}>{link.label}</FooterLink>)}
+    </FooterColumn>
+    
+    <FooterColumn title = {footer.contactTitle}>
+      
+      <FooterLink href = {business.phone.href}>{business.phone.label}</FooterLink>
+      
+      <FooterLink href = {business.whatsapp.href}>{whatsappLabel}</FooterLink>
+      
+    </FooterColumn>
+    
+  </div>
+  
+  <div class = 'border-t border-line-1'>
+    <p class = 'page-container py-6 text-sm text-muted'>
+      {fillTemplate(footer.copyright, { year: currentYear, name: business.name })}
+    </p>
+  </div>
+  
+</footer>

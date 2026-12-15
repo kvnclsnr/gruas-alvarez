@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Photo } from '../../types/content';
+import PhotoImage from './PhotoImage.astro';
+
+/*
+  A PHOTO INSIDE A ROUNDED, BORDERED FRAME: 16:9 ON PHONES AND TABLETS, 4:3 FROM THE LARGE BREAKPOINT UP
+  `sizes` IS THE WIDTH THE PHOTO TAKES ON SCREEN (`utils/photoImages.ts`)
+  `isPriority` LOADS IT RIGHT AWAY (THE HERO PHOTO); EXTRA ATTRIBUTES GO TO THE <figure>
+*/
+interface Props extends HTMLAttributes<'figure'> {
+  photo: Photo;
+  sizes: string;
+  isPriority?: boolean;
+}
+
+const { photo, sizes, isPriority = false, class: extraClasses, ...attributes } = Astro.props;
+---
+
+<figure class:list = {['overflow-hidden bg-surface rounded-2xl border border-line-1', extraClasses]} {...attributes}>
+  
+  <PhotoImage
+    photo = {photo}
+    sizes = {sizes}
+    isPriority = {isPriority}
+    class = 'block aspect-video lg:aspect-4/3 h-auto w-full object-cover'
+  />
+  
+</figure>

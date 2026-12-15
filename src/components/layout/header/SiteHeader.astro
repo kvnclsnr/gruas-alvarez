@@ -1,0 +1,69 @@
+---
+import ActionLink from '../../ui/ActionLink.astro';
+import IconButton from '../../ui/IconButton.astro';
+import Wordmark from '../Wordmark.astro';
+import DesktopNavigation from './DesktopNavigation.astro';
+import MobileMenu from './MobileMenu.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { getBusiness } from '../../../utils/business';
+import { getContent } from '../../../utils/content';
+
+const { phone } = await getBusiness();
+const { callLabel } = await getContent('contactActions');
+const { openMenuLabel } = await getContent('header');
+---
+
+<!-- ITS TOTAL HEIGHT, BORDER INCLUDED, COMES FROM `--header-height`, SO SECTION LINKS LAND RIGHT BELOW IT -->
+<header class = 'sticky top-0 z-40 h-(--header-height) border-b border-line-1 bg-background'>
+  
+  <div class = 'page-container flex h-full items-center justify-between gap-6'>
+    
+    <Wordmark />
+    
+    <DesktopNavigation />
+    
+    <div class = 'flex items-center gap-2'>
+      
+      <ThemeToggle />
+      
+      <div class = 'hidden sm:block'>
+        <ActionLink href = {phone.href} icon = 'tabler:phone'>
+          {callLabel}
+        </ActionLink>
+      </div>
+      
+      <IconButton
+        label = {openMenuLabel}
+        icon = 'tabler:menu-2'
+        class = 'lg:hidden'
+        popovertarget = 'mobile-menu'
+      />
+      
+    </div>
+    
+  </div>
+  
+  <MobileMenu />
+  
+</header>
+
+<style>
+  /*
+    WHILE THE THEME CHANGES (`scripts/theme.ts` SETS THE CLASS) THE HEADER IS FIXED INSTEAD OF STICKY, IN THE SAME PLACE,
+    AND THE PAGE KEEPS ITS SPACE WITH A TOP PADDING OF THE SAME HEIGHT
+  */
+  :global(.header-pinned) header {
+    position: fixed;
+    inset-inline: 0;
+  }
+  
+  :global(.header-pinned body) {
+    padding-top: var(--header-height);
+  }
+</style>
+
+<script>
+  import { setupNavigation } from '../../../scripts/navigation';
+  
+  setupNavigation();
+</script>

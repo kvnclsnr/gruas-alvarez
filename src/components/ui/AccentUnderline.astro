@@ -1,0 +1,25 @@
+---
+/*
+  WORDS WITH A STRAIGHT APPLE-GREEN LINE BELOW THEM
+  THE WORDS STAY TOGETHER ON ONE LINE, SO THE LINE KEEPS THEIR WIDTH WHEREVER THE TITLE WRAPS
+  ITS SIZE AND OFFSETS ARE IN EM UNITS, SO IT FOLLOWS ANY FONT SIZE
+  
+  THE LETTERS' OWN SIDE SPACING LEAVES MORE ROOM AFTER THE LAST LETTER THAN BEFORE THE FIRST, SO THE LINE
+  REACHES A LITTLE PAST THE RIGHT EDGE OF THE WORDS AND OVERHANGS THE INK EQUALLY ON BOTH SIDES
+  
+  INSIDE A REVEALED ELEMENT (`data-reveal`) THE LINE DRAWS FROM LEFT TO RIGHT AS IT APPEARS (`scripts/scrollReveal.ts`)
+*/
+---
+
+<span class = 'relative inline-block'>
+  
+  <slot />
+  
+  <span
+    class = 'pointer-events-none absolute left-0 right-[-0.09375em] -bottom-0.5 h-[0.125em] origin-left rounded-full bg-apple'
+    aria-hidden = 'true'
+    data-reveal-part = 'draw-x'
+    data-reveal-delay = '0.2'
+  ></span>
+  
+</span>

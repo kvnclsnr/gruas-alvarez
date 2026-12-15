@@ -1,0 +1,27 @@
+---
+import SectionHeading from '../../ui/SectionHeading.astro';
+import ContactCard from './ContactCard.astro';
+import { getContent } from '../../../utils/content';
+
+// TEXTS FROM `src/data/sections/contact.md`
+const { title, description } = await getContent('contact');
+---
+
+<!-- CLOSING CALL TO ACTION, BUILT LIKE THE HERO SO THE PAGE ENDS WHERE IT BEGAN -->
+<section id = 'contacto' aria-labelledby = 'contact-title' class = 'page-section bg-surface'>
+  
+  <div class = 'page-container grid items-center gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-20'>
+    
+    <SectionHeading
+      id = 'contact-title'
+      title = {title}
+      description = {description}
+      isFullWidth
+      titleClass = 'leading-[1.12]'
+    />
+    
+    <ContactCard />
+    
+  </div>
+  
+</section>

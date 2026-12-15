@@ -1,0 +1,23 @@
+---
+import IconTile from '../../ui/IconTile.astro';
+import type { Service } from '../../../types/content';
+
+// ONE SERVICE: ICON TILE, TITLE AND DESCRIPTION
+type Props = Service;
+
+const { icon, title, description } = Astro.props;
+---
+
+<li class = 'grid grid-cols-[auto_1fr] gap-5 border-b first:border-t border-line-1 py-7 sm:gap-6' data-reveal>
+  
+  <IconTile icon = {icon} size = 'large' />
+  
+  <div>
+    
+    <h3 class = 'text-lg font-semibold tracking-tight sm:text-xl'>{title}</h3>
+    
+    <p class = 'mt-2 max-w-prose text-muted'>{description}</p>
+    
+  </div>
+  
+</li>

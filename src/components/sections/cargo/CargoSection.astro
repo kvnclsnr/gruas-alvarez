@@ -1,0 +1,33 @@
+---
+import SectionHeading from '../../ui/SectionHeading.astro';
+import CargoCategoryItem from './CargoCategoryItem.astro';
+import CargoNote from './CargoNote.astro';
+import CargoPhotoViewer from './CargoPhotoViewer.astro';
+import CargoPrivacyNote from './CargoPrivacyNote.astro';
+import { getContent } from '../../../utils/content';
+
+// TEXTS AND CATEGORIES FROM `src/data/sections/cargo.md`
+const { title, description, categories: cargoCategories } = await getContent('cargo');
+---
+
+<section id = 'que-transportamos' aria-labelledby = 'cargo-title' class = 'page-section'>
+  
+  <div class = 'page-container'>
+    
+    <SectionHeading id = 'cargo-title' title = {title} description = {description} />
+    
+    <ul
+      class = 'mt-10 grid grid-cols-2 gap-x-3 gap-y-7 sm:mt-14 sm:gap-x-5 sm:gap-y-10 md:grid-cols-4 lg:gap-x-6'
+    >
+      {cargoCategories.map((category) => <CargoCategoryItem {...category} />)}
+    </ul>
+    
+    <CargoPrivacyNote />
+    
+    <CargoNote />
+    
+  </div>
+  
+  <CargoPhotoViewer />
+  
+</section>

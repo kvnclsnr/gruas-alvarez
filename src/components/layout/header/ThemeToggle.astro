@@ -1,0 +1,57 @@
+---
+import { Icon } from 'astro-icon/components';
+import IconButton from '../../ui/IconButton.astro';
+import { getContent } from '../../../utils/content';
+
+/*
+  SWITCHES BETWEEN THE LIGHT AND DARK THEMES. `scripts/theme.ts` KEEPS ITS LABEL IN STEP WITH THE THEME, PICKING ONE OF
+  THE TWO LABELS OF `header.md` IT CARRIES (`data-label-to-dark`, `data-label-to-light`)
+*/
+const { toDarkLabel, toLightLabel } = (await getContent('header')).themeToggle;
+---
+
+<IconButton
+  label = {toDarkLabel}
+  class = 'text-text'
+  data-theme-toggle
+  data-label-to-dark = {toDarkLabel}
+  data-label-to-light = {toLightLabel}
+>
+  <span class = 'theme-icons grid' data-theme-icons>
+    <Icon name = 'tabler:moon' class = 'size-4.5' aria-hidden = 'true' data-theme-icon = 'moon' />
+    <Icon name = 'tabler:sun-high' class = 'size-4.5' aria-hidden = 'true' data-theme-icon = 'sun' />
+  </span>
+</IconButton>
+
+<style>
+  /*
+    BOTH ICONS SHARE ONE CELL AND THE INACTIVE ONE IS HIDDEN, SO THE PAGE LOADS WITH THE ACTIVE ONE IN PLACE
+    `scripts/theme.ts` PULSES THEM WHEN THE THEME CHANGES
+  */
+  .theme-icons > :global(svg) {
+    grid-area: 1 / 1;
+  }
+  
+  :global([data-theme = 'light']) .theme-icons > :global(svg:last-child),
+  :global([data-theme = 'dark']) .theme-icons > :global(svg:first-child) {
+    opacity: 0;
+  }
+  
+  /*
+    DURING THE THEME CROSS-FADE THE ICONS GET THEIR OWN LAYER (`scripts/theme.ts` NAMES IT): ONLY THE LIVE NEW STATE
+    SHOWS, SO THE ICON'S PULSE IS SEEN INSTEAD OF A FADE BETWEEN TWO SNAPSHOTS
+  */
+  :global(::view-transition-old(theme-icons)) {
+    display: none;
+  }
+  
+  :global(::view-transition-new(theme-icons)) {
+    animation: none;
+  }
+</style>
+
+<script>
+  import { setupThemeToggles } from '../../../scripts/theme';
+  
+  setupThemeToggles();
+</script>

@@ -1,0 +1,21 @@
+---
+import ContactActions from '../../contact/ContactActions.astro';
+import PhoneNumberLink from '../../contact/PhoneNumberLink.astro';
+import ServiceHours from '../../contact/ServiceHours.astro';
+import { getContent } from '../../../utils/content';
+
+const { cardLabel } = await getContent('contact');
+---
+
+<!-- CARD WITH THE PHONE NUMBER, THE SERVICE HOURS UNDER IT AND THE CALL AND WHATSAPP BUTTONS -->
+<div class = 'rounded-2xl border border-line-1 bg-background p-4 sm:p-8' data-reveal>
+  
+  <p class = 'text-sm font-medium text-muted'>{cardLabel}</p>
+  
+  <PhoneNumberLink class = 'mt-2 block text-2xl font-semibold tracking-tight tabular-nums sm:text-4xl' />
+  
+  <ServiceHours class = 'mt-2' />
+  
+  <ContactActions class = 'mt-4 sm:mt-6 grid gap-2 sm:gap-3 sm:grid-cols-2' />
+  
+</div>

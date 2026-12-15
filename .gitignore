@@ -1,0 +1,22 @@
+# Dependencias y archivos generados
+node_modules/
+dist/
+.astro/
+
+# Copias locales y herramientas del agente
+.backup/
+.claude/
+.impeccable/
+
+# Variables locales y secretos
+.env
+.env.*
+!.env.example
+
+# Archivos locales de Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Archivos auxiliares locales
+/skills-lock.json

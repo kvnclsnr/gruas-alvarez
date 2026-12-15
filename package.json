@@ -1,0 +1,33 @@
+{
+  "name": "gruas-alvarez",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "deploy:cloudflare": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@iconify-json/tabler": "^1.2.49",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "astro-icon": "^1.2.0",
+    "motion": "^15.0.2",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.173.1"
+  }
+}

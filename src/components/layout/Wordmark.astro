@@ -1,0 +1,28 @@
+---
+import RichText from '../ui/RichText.astro';
+import { getBusiness } from '../../utils/business';
+import { getContent } from '../../utils/content';
+import { fillTemplate } from '../../utils/templates';
+
+/*
+  BRAND NAME LINKING TO THE TOP OF THE PAGE, USED IN THE HEADER, THE MOBILE MENU AND THE FOOTER (`wordmark` OF `business.md`)
+  IT HAS NO HOVER, LIKE ANY LOGO, BUT A PRESS SINKS IT A LITTLE (`pressable`)
+  `href`: WHERE IT LEADS, THE TOP OF THE HOME PAGE BY DEFAULT; ANOTHER PAGE (THE 404) PASSES THE HOME PAGE ITSELF, '/'
+*/
+interface Props {
+  href?: string;
+}
+
+const { href = '#inicio' } = Astro.props;
+
+const { name, wordmark } = await getBusiness();
+const { homeLinkLabel } = await getContent('header');
+---
+
+<a
+  href = {href}
+  class = 'pressable display-heading text-xl sm:text-2xl whitespace-nowrap'
+  aria-label = {fillTemplate(homeLinkLabel, { name })}
+>
+  <RichText segments = {wordmark} />
+</a>

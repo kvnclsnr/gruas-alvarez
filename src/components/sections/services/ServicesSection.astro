@@ -1,0 +1,27 @@
+---
+import SectionHeading from '../../ui/SectionHeading.astro';
+import ServiceItem from './ServiceItem.astro';
+import { getContent } from '../../../utils/content';
+
+// TEXTS AND SERVICES FROM `src/data/sections/services.md`
+const { title, description, items: services } = await getContent('services');
+---
+
+<section id = 'servicios' aria-labelledby = 'services-title' class = 'page-section bg-surface'>
+  
+  <div class = 'page-container grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20'>
+    
+    <!-- THE HEADING STAYS IN VIEW WHILE THE LIST SCROLLS, LIKE IN THE QUESTIONS SECTION -->
+    <div class = 'lg:sticky lg:top-28 lg:self-start'>
+      
+      <SectionHeading id = 'services-title' title = {title} description = {description} />
+      
+    </div>
+    
+    <ul>
+      {services.map((service) => <ServiceItem {...service} />)}
+    </ul>
+    
+  </div>
+  
+</section>

@@ -1,0 +1,61 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Icon } from 'astro-icon/components';
+import type { IconName } from '../../types/icon';
+import { getContent } from '../../utils/content';
+import { getLinkTargetAttributes, isExternalLink } from '../../utils/links';
+
+/*
+  A LINK STYLED AS A BUTTON (CALL, WHATSAPP, GOOGLE MAPS). IT STAYS AN <a> BECAUSE EVERY ACTION NAVIGATES
+  ON HOVER IT TAKES ITS QUIET SHADE AND RISES ONE PIXEL; PRESSED, IT SINKS BACK INTO THE PAGE (`pressable`, `styles/global.css`)
+*/
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  icon?: IconName;
+  variant?: 'primary' | 'secondary';
+  size?: 'medium' | 'large';
+}
+
+const {
+  href,
+  icon,
+  variant = 'primary',
+  size = 'medium',
+  class: extraClasses,
+  ...attributes
+} = Astro.props;
+
+const { newTabNotice } = await getContent('contactActions');
+
+// THE HOVER SHADE ALSO SHOWS WHILE PRESSED, THE ONLY HOVER A PHONE GETS
+const variantClasses = {
+  primary: 'apple-surface hover:bg-apple/80 pressed:bg-apple/80',
+  secondary: 'border-line-1 bg-background text-text hover:border-line-2 hover:bg-surface pressed:border-line-2 pressed:bg-surface',
+};
+
+const sizeClasses = {
+  medium: 'h-10 gap-2 rounded-control px-4 text-sm',
+  large: 'h-11 gap-2 rounded-xl px-4 text-base sm:h-12 sm:gap-2.5 sm:px-5',
+};
+---
+
+<a
+  href = {href}
+  {...getLinkTargetAttributes(href)}
+  class:list = {[
+    'inline-flex items-center justify-center border font-semibold whitespace-nowrap',
+    'pressable pressable-lift',
+    variantClasses[variant],
+    sizeClasses[size],
+    extraClasses,
+  ]}
+  {...attributes}
+>
+  
+  {icon && <Icon name = {icon} class = 'size-[1.125em] shrink-0' aria-hidden = 'true' />}
+  
+  <slot />
+  
+  {isExternalLink(href) && <span class = 'sr-only'> {newTabNotice}</span>}
+  
+</a>

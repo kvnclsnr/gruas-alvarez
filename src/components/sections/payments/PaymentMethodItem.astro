@@ -1,0 +1,33 @@
+---
+import IconTile from '../../ui/IconTile.astro';
+import type { PaymentMethod } from '../../../types/content';
+
+/*
+  ONE PAYMENT METHOD CARD: A SHORT APPLE-GREEN BAR ON THE LEFT, THE ICON TILE, THEN THE NAME AND KIND (WALLET, TRANSFER)
+  THE BAR GROWS FROM ITS CENTER AS THE CARD APPEARS (`scripts/scrollReveal.ts`)
+*/
+type Props = PaymentMethod;
+
+const { name, kind, icon } = Astro.props;
+---
+
+<li class = 'flex items-center gap-4 rounded-2xl border border-line-1 bg-background py-2 px-4' data-reveal>
+  
+  <span
+    class = 'pointer-events-none h-8 w-1 shrink-0 rounded-full bg-apple'
+    aria-hidden = 'true'
+    data-reveal-part = 'draw-y'
+    data-reveal-delay = '0.12'
+  ></span>
+  
+  <IconTile icon = {icon} size = 'large' />
+  
+  <div class = 'min-w-0'>
+    
+    <p class = 'text-base font-semibold tracking-tight sm:text-lg'>{name}</p>
+    
+    <p class = 'text-sm text-muted'>{kind}</p>
+    
+  </div>
+  
+</li>

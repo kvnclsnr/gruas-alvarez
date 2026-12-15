@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ThemeToggle from '../components/layout/header/ThemeToggle.astro';
+import Wordmark from '../components/layout/Wordmark.astro';
+import ActionLink from '../components/ui/ActionLink.astro';
+import RichText from '../components/ui/RichText.astro';
+import TiltedAccentFrame from '../components/ui/TiltedAccentFrame.astro';
+import { getBusiness } from '../utils/business';
+import { getContent } from '../utils/content';
+
+/*
+  THE PAGE SHOWN AT ANY ADDRESS THAT DOES NOT EXIST, NESTED ONES INCLUDED (THE HOSTING SERVES IT WITH THE 404 STATUS: SEE
+  `wrangler.jsonc`). ITS TEXTS COME FROM `src/data/pages/not-found.md`
+
+  BUILT LIKE THE HERO OF THE HOME PAGE, SO IT READS AS THE SAME SITE: THE MESSAGE AND ITS BUTTONS ON ONE SIDE AND, ON THE
+  OTHER, THE BRAND'S INK BOX WITH THE GREEN «404» OVER THE TILTED APPLE-GREEN FRAME OF THE HERO PHOTO. IT ENTERS WITH THE
+  HERO'S OWN INTRO (`scripts/heroIntro.ts`)
+
+  A SLIM HEADER KEEPS THE LOGO AND THE THEME TOGGLE ONLY: THE SECTION LINKS OF THE HOME PAGE WOULD NOT WORK HERE
+  EVERY LINK IS ABSOLUTE ('/'), SO IT WORKS FROM ANY ADDRESS. SEARCH ENGINES ARE ASKED NOT TO LIST IT (`isIndexable`)
+*/
+const { phone } = await getBusiness();
+const { callLabel } = await getContent('contactActions');
+const { pageTitle, pageDescription, title, description, homeLabel } = await getContent('notFound');
+---
+
+<BaseLayout title = {pageTitle} description = {pageDescription} isIndexable = {false}>
+
+  <div class = 'flex min-h-dvh flex-col'>
+
+    <header class = 'h-(--header-height) border-b border-line-1 bg-background'>
+
+      <div class = 'page-container flex h-full items-center justify-between gap-6'>
+
+        <Wordmark href = '/' />
+
+        <ThemeToggle />
+
+      </div>
+
+    </header>
+
+    <main id = 'contenido' class = 'flex flex-1 items-center'>
+
+      <div
+        class = 'page-container grid items-center gap-10 py-10 sm:gap-16 sm:py-20 lg:grid-cols-[1fr_0.8fr] lg:gap-20 lg:py-24'
+      >
+
+        <!-- THE «404», FIRST ON PHONES; BESIDE THE MESSAGE, ON ITS RIGHT, ON LARGE SCREENS. THE TITLE ALREADY SAYS IT, SO IT IS NOT READ -->
+        <TiltedAccentFrame class = 'mx-2 sm:mx-4 lg:order-last lg:mx-0' aria-hidden = 'true' data-intro data-intro-photo>
+          <div
+            class = 'grid aspect-5/2 place-items-center rounded-2xl border border-transparent bg-ink dark:border-line-1 sm:aspect-2/1 lg:aspect-4/3'
+          >
+            <span class = 'display-heading text-[clamp(4rem,16vw,8rem)] leading-none text-apple tabular-nums'>404</span>
+          </div>
+        </TiltedAccentFrame>
+
+        <div class = 'max-w-xl'>
+
+          <h1
+            class = 'display-heading text-[clamp(2.5rem,5.5vw,4rem)] leading-[1.08]'
+            data-intro
+          >
+            <RichText segments = {title} />
+          </h1>
+
+          <p class = 'mt-5 text-muted sm:mt-6 sm:text-lg lg:text-xl' data-intro>
+            {description}
+          </p>
+
+          <div class = 'mt-8 grid gap-3 sm:mt-10 sm:flex sm:flex-wrap sm:items-center' data-intro>
+
+            <ActionLink href = '/' icon = 'tabler:arrow-left' size = 'large'>
+              {homeLabel}
+            </ActionLink>
+
+            <ActionLink href = {phone.href} icon = 'tabler:phone' size = 'large' variant = 'secondary'>
+              {callLabel}
+            </ActionLink>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+</BaseLayout>
+
+<script>
+  import { playHeroIntro } from '../scripts/heroIntro';
+  import { setupPressFeedback } from '../scripts/pressFeedback';
+
+  setupPressFeedback();
+  playHeroIntro();
+</script>

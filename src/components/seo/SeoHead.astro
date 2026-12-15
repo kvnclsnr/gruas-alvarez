@@ -1,0 +1,64 @@
+---
+import { getBusiness } from '../../utils/business';
+import { getContent } from '../../utils/content';
+
+/*
+  TITLE, DESCRIPTION, CANONICAL URL, SHARE PREVIEWS AND ICONS FOR THE PAGE HEAD
+  WITH `isIndexable` OFF (THE 404 PAGE, SERVED AT ANY ADDRESS THAT DOES NOT EXIST) SEARCH ENGINES ARE ASKED NOT TO LIST IT,
+  AND IT HAS NO CANONICAL URL NOR SHARE PREVIEW: IT KEEPS ONLY ITS TITLE, ITS DESCRIPTION AND THE ICONS
+*/
+interface Props {
+  title: string;
+  description: string;
+  isIndexable?: boolean;
+}
+
+const { title, description, isIndexable = true } = Astro.props;
+
+const business = await getBusiness();
+const { shareImage: sharePhoto } = await getContent('seo');
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(sharePhoto.src, Astro.site).href;
+---
+
+<title>{title}</title>
+<meta name = 'description' content = {description} />
+{
+  isIndexable ? (
+    <Fragment>
+      <link rel = 'canonical' href = {canonicalUrl} />
+      <meta name = 'robots' content = 'index, follow, max-image-preview:large' />
+      
+      <!-- LOCAL SEARCH SIGNALS -->
+      <meta name = 'geo.region' content = {business.regionCode} />
+      <meta name = 'geo.placename' content = {business.city} />
+      
+      <!-- PREVIEW WHEN THE LINK IS SHARED ON WHATSAPP, FACEBOOK AND OTHER APPS -->
+      <meta property = 'og:type' content = 'website' />
+      <meta property = 'og:locale' content = 'es_CO' />
+      <meta property = 'og:site_name' content = {business.name} />
+      <meta property = 'og:url' content = {canonicalUrl} />
+      <meta property = 'og:title' content = {title} />
+      <meta property = 'og:description' content = {description} />
+      <meta property = 'og:image' content = {imageUrl} />
+      <meta property = 'og:image:width' content = {String(sharePhoto.width)} />
+      <meta property = 'og:image:height' content = {String(sharePhoto.height)} />
+      <meta property = 'og:image:alt' content = {sharePhoto.alt} />
+      
+      <meta name = 'twitter:card' content = 'summary_large_image' />
+      <meta name = 'twitter:title' content = {title} />
+      <meta name = 'twitter:description' content = {description} />
+      <meta name = 'twitter:image' content = {imageUrl} />
+    </Fragment>
+  ) : (
+    <meta name = 'robots' content = 'noindex' />
+  )
+}
+
+<!-- ICONS AND INSTALLABLE APP DETAILS -->
+<link rel = 'icon' href = '/favicon.ico' sizes = 'any' />
+<link rel = 'icon' href = '/favicon.svg' type = 'image/svg+xml' />
+<link rel = 'apple-touch-icon' href = '/apple-touch-icon.png' />
+<link rel = 'manifest' href = '/site.webmanifest' />
+<link rel = 'sitemap' href = '/sitemap-index.xml' />

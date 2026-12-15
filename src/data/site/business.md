@@ -1,0 +1,31 @@
+---
+# THE BUSINESS DETAILS, WRITTEN ONCE: THE PAGE, ITS LINKS AND THE SEARCH ENGINE DATA ARE ALL BUILT FROM THEM
+
+name: 'Grúas Alvarez'
+
+# THE NAME AS THE LOGO SHOWS IT: ITS PARTS MUST FORM THE NAME ABOVE, WITH THE GREEN PART AS `highlight`
+wordmark:
+  - 'Grúas'
+  - highlight: 'Alvarez'
+
+city: 'Santa Marta'
+region: 'Magdalena'
+
+# CODES FOR SEARCH ENGINES: THE REGION (ISO 3166-2), THE COUNTRY (ISO 3166-1) AND THE CURRENCY OF THE PRICES (ISO 4217)
+regionCode: 'CO-MAG'
+country: 'CO'
+countryName: 'Colombia'
+currency: 'COP'
+
+# THE NUMBER FOR CALLS AND WHATSAPP: ITS 10 DIGITS, WITHOUT SPACES OR +57
+# THE PAGE SHOWS IT AS 317 667 6632 AND BUILDS THE CALL, WHATSAPP AND +57 VERSIONS FROM IT
+phone:
+  number: '3176676632'
+  countryCode: '57'
+
+# SERVICE HOURS, IN 24-HOUR FORMAT; THE PAGE SHOWS THEM AS 6:00 A. M. AND 7:00 P. M., INSIDE `text`
+serviceHours:
+  opens: '06:00'
+  closes: '19:00'
+  text: 'Atención de {opens} a {closes}'
+---

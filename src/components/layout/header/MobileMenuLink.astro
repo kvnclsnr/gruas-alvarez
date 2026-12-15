@@ -1,0 +1,40 @@
+---
+import { Icon } from 'astro-icon/components';
+import IconTile from '../../ui/IconTile.astro';
+import type { NavigationLink } from '../../../types/content';
+
+/*
+  ONE SECTION LINK OF THE MOBILE MENU: ICON TILE, LABEL AND CHEVRON
+  IT TURNS APPLE GREEN WHILE ITS SECTION IS ON SCREEN (`aria-current`, SET BY `scripts/navigation.ts`)
+  PRESSED, THE ROW SINKS A LITTLE (`pressable`, LESS THAN A BUTTON, AS IT IS WIDER) AND, ON A PHONE, TAKES ITS HOVER SHADE
+  (UNLESS IT IS THE CURRENT ONE, WHICH STAYS APPLE GREEN)
+*/
+type Props = NavigationLink;
+
+const { href, label, icon } = Astro.props;
+---
+
+<li data-menu-item>
+  
+  <a
+    href = {href}
+    class = 'group flex items-center gap-4 rounded-xl px-3 py-3 font-medium pressable [--press-scale:0.98] hover:bg-surface pressed:not-aria-current:bg-surface aria-current:bg-apple aria-current:text-ink'
+    data-menu-link
+  >
+    
+    <IconTile
+      icon = {icon}
+      class = 'transition-colors group-aria-current:border-ink group-aria-current:bg-ink group-aria-current:text-apple'
+    />
+    
+    <span class = 'flex-1 text-base'>{label}</span>
+    
+    <Icon
+      name = 'tabler:chevron-right'
+      class = 'size-5 text-muted group-aria-current:text-ink'
+      aria-hidden = 'true'
+    />
+    
+  </a>
+  
+</li>

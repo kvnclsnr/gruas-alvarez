@@ -1,0 +1,40 @@
+---
+import RichText from './RichText.astro';
+import type { RichTextSegment } from '../../types/content';
+
+/*
+  SECTION TITLE (<h2>) WITH AN OPTIONAL DESCRIPTION BELOW IT, BOTH FROM THE SECTION'S `.md` FILE
+  
+  - `title`: THE TITLE'S PARTS, PLAIN OR STYLED (`RichText.astro`), SUCH AS «Pide una grúa en» AND A HIGHLIGHTED «Santa Marta»
+  - `description`: THE TEXT UNDER IT. WITHOUT IT, THE TITLE STANDS ALONE
+  
+  THE HEADING KEEPS A READING WIDTH (`max-w-xl`). WITH `isFullWidth` THE TITLE USES THE WHOLE COLUMN
+  AND ONLY THE DESCRIPTION KEEPS THAT WIDTH
+*/
+interface Props {
+  id: string;
+  title: readonly RichTextSegment[];
+  description?: string;
+  isFullWidth?: boolean;
+  class?: string;
+  titleClass?: string;
+}
+
+const { id, title, description, isFullWidth = false, class: extraClasses, titleClass } = Astro.props;
+---
+
+<div class:list = {[!isFullWidth && 'max-w-xl', extraClasses]} data-reveal>
+  
+  <h2 id = {id} class:list = {['display-heading text-[clamp(2rem,4.5vw,3.5rem)]', titleClass]}>
+    <RichText segments = {title} />
+  </h2>
+  
+  {
+    description && (
+      <p class:list = {['mt-4 text-muted sm:mt-5 sm:text-lg', isFullWidth && 'max-w-xl']}>
+        {description}
+      </p>
+    )
+  }
+  
+</div>

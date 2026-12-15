@@ -1,0 +1,14 @@
+{
+  "name": "Grúas Alvarez",
+  "short_name": "Grúas Alvarez",
+  "description": "Servicio de grúa en Santa Marta, Magdalena.",
+  "lang": "es-CO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f9faf7",
+  "theme_color": "#f9faf7",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

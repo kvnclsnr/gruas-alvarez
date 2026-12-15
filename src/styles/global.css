@@ -1,0 +1,327 @@
+@import 'tailwindcss';
+
+/*
+  GEIST, SELF-HOSTED THROUGH FONTSOURCE (SIL OPEN FONT LICENSE 1.1). THE FONT FILES THE BUILD SERVES CARRY ITS COPYRIGHT NOTICE,
+  AND `public/assets/geist-font-license.txt` IS A COPY OF THE LICENSE OF THE PACKAGE
+*/
+@import '@fontsource-variable/geist/wght.css';
+
+/*
+  THE CONTENT FILES HOLD ONLY TEXT, SO THEIR WORDS NEVER TURN INTO UTILITY CLASSES; NOR DOES `underline`, THE NAME OF A TEXT
+  STYLE OF THE CONTENT (`RichText.astro`), WHICH THE PAGE NEVER USES AS A CLASS
+*/
+@source not '../data';
+@source not inline('underline');
+
+/*
+  PALETTE
+  THE APPLE GREEN IS THE BRAND ACCENT IN BOTH THEMES. ON LIGHT BACKGROUNDS IT NEVER SITS AS TEXT ON WHITE: IT GOES INSIDE AN INK BOX
+  
+  SURFACES: `--background` (PAGE, CARDS, TILES AND CONTROLS), `--surface` (ALTERNATE SECTIONS, QUIET PANELS AND HOVER STATES)
+  TEXT: `--text`, `--muted`
+  BORDERS: `--line-1` (EVERY EDGE AND SEPARATOR), `--line-2` (HOVER ACCENTS)
+  ACCENT: `--apple`
+  `--ink`: THE NEAR-BLACK OF THE BRAND BOX BEHIND GREEN TEXT, AND OF TEXT ON APPLE
+*/
+
+:root {
+  color-scheme: light;
+  
+  /* `styles/themeColors.ts` REPEATS THE `--background` OF EACH THEME FOR THE BROWSER BAR */
+  --background: #f9faf7;
+  --surface: #f1f6ec;
+  
+  --text: #151914;
+  --muted: #545d50;
+  
+  --line-1: #dfe5da;
+  --line-2: #c5cfbe;
+  
+  --apple: #7ad352;
+  
+  --ink: var(--text);
+  
+  /* HEIGHT OF THE STICKY HEADER, BORDER INCLUDED, AND THE SCROLL OFFSET FOR SECTION LINKS */
+  --header-height: 4rem;
+  
+  /* BORDER + VERTICAL PADDING + 44PX BUTTONS + THE DEVICE'S SAFE AREA */
+  --mobile-contact-bar-height: calc(1px + 0.75rem + 2.75rem + max(0.75rem, env(safe-area-inset-bottom)));
+  
+  /* DURATION OF THE THEME CROSS-FADE, ALSO READ BY `scripts/theme.ts` */
+  --theme-change-duration: 0.25s;
+
+  /*
+    THE CLOCK OF HOVER AND PRESS FEEDBACK, ALWAYS ON `--ease-out-soft`: A STATE COMES IN QUICKLY (`--state-in-duration`;
+    A PRESS EVEN FASTER, `--press-duration`) AND SETTLES BACK A LITTLE SLOWER (`--state-out-duration`)
+    A LINE THAT DRAWS ITSELF (THE FOOTER LINKS) TAKES `--draw-duration`, SO ITS STROKE CAN BE FOLLOWED
+  */
+  --press-duration: 0.1s;
+  --state-in-duration: 0.18s;
+  --state-out-duration: 0.3s;
+  --draw-duration: 0.4s;
+}
+
+/*
+  THE DARK THEME. BESIDES THE PAGE ROOT, ANY ELEMENT CAN CARRY IT (THE PHOTO VIEWER'S STAGE IS ALWAYS DARK),
+  AND EVERYTHING INSIDE IT TAKES THE DARK COLORS
+*/
+:root[data-theme = 'dark'],
+[data-theme = 'dark'] {
+  color-scheme: dark;
+  
+  /* ALSO IN `styles/themeColors.ts` */
+  --background: #0b0e0a;
+  --surface: #10140e;
+  
+  --text: #edf0ea;
+  --muted: #a3ac9e;
+  
+  --line-1: #21271e;
+  --line-2: #31392d;
+  
+  --ink: #050604;
+}
+
+/* `dark:` STYLES FOLLOW THE SITE'S THEME TOGGLE (`data-theme`), NOT ONLY THE SYSTEM SETTING */
+@custom-variant dark (&:where([data-theme = 'dark'], [data-theme = 'dark'] *));
+
+/*
+  `pressed:` STYLES SHOW WHILE A LINK, BUTTON OR QUESTION IS PRESSED. `scripts/pressFeedback.ts` MARKS IT (`data-pressed`) FOR
+  THE MOUSE, TOUCH AND KEYBOARD ALIKE: A QUICK TAP STILL SHOWS FOR A MOMENT, AND A TOUCH THAT TURNS INTO A SCROLL DOES NOT COUNT
+  A PART OF THE PRESSED CONTROL TAKES THEM WITH `in-data-pressed:`
+*/
+@custom-variant pressed (&[data-pressed]);
+
+@theme inline {
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line-1: var(--line-1);
+  --color-line-2: var(--line-2);
+  
+  --color-apple: var(--apple);
+  --color-ink: var(--ink);
+  
+  /* CORNER RADIUS SHARED BY BUTTONS, ICON TILES AND THE NAVIGATION PILL */
+  --radius-control: 0.625rem;
+  
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  /*
+    THE SCROLLBAR'S ROOM IS ALWAYS KEPT, SO NOTHING SHIFTS SIDEWAYS WHEN THE PAGE STOPS SCROLLING AND ITS SCROLLBAR GOES (SEE
+    BELOW); ON SCREENS WHOSE SCROLLBARS FLOAT OVER THE PAGE (PHONES) THERE IS NO SUCH ROOM AND THIS CHANGES NOTHING
+  */
+  html {
+    scroll-padding-top: var(--header-height);
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  /*
+    WHILE THE PHOTO VIEWER IS OPEN THE PAGE CANNOT BE SCROLLED AT ALL, NOT EVEN BY DRAGGING ITS SCROLLBAR; IT KEEPS ITS POSITION.
+    THE WHEEL, TOUCH AND KEYS ARE ALSO HELD BY `pageScrollLock.ts`, FOR BROWSERS THAT LET THE PAGE SCROLL ANYWAY
+  */
+  html:has(.photo-viewer[open]) {
+    overflow: hidden;
+  }
+  
+  body {
+    @apply bg-background font-sans text-text antialiased;
+    line-height: 1.6;
+  }
+  
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  
+  p {
+    text-wrap: pretty;
+  }
+  
+  button {
+    cursor: pointer;
+  }
+  
+  ::selection {
+    background-color: rgb(from var(--apple) r g b / 36%);
+  }
+  
+  :focus-visible {
+    outline: 0.125rem solid var(--text);
+    outline-offset: 0.25rem;
+    border-radius: 0.5rem;
+  }
+  
+  /* SECTIONS RECEIVE FOCUS AFTER A SECTION LINK, AND THE FOCUS RING WOULD FRAME THE WHOLE SECTION */
+  [tabindex = '-1']:focus {
+    outline: none;
+  }
+  
+  ::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(from var(--text) r g b / 36%);
+    background-clip: padding-box;
+    border: 0.25rem solid transparent;
+    border-radius: 0.75rem;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: rgb(from var(--text) r g b / 50%);
+  }
+}
+
+@layer components {
+  .page-container {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  
+  /* EVERY SECTION HAS THE SAME SPACING AND THE SAME DIVIDING LINE */
+  .page-section {
+    @apply border-b border-line-1 py-14 sm:py-20 lg:py-28;
+  }
+  
+  .display-heading {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  /*
+    HOVER AND PRESS FEEDBACK OF THE BUTTONS AND CONTROLS, ON THE CLOCK OF `:root`
+    - HOVER: EACH CONTROL KEEPS ITS OWN QUIET SHADE (`hover:` UTILITIES), WHICH NOW COMES IN QUICKLY AND SETTLES BACK SLOWER.
+      `pressable-lift` ALSO RAISES IT BY ONE PIXEL (THE CALL, WHATSAPP AND GOOGLE MAPS BUTTONS)
+    - PRESS (`data-pressed`, SEE THE `pressed` VARIANT): IT SINKS A LITTLE, TO `--press-scale`, FASTER STILL, BACK ON THE PAGE
+      IF IT WAS RAISED, AND EASES BACK ON RELEASE. LARGE CONTROLS SET A SMALLER SINK THROUGH `--press-scale`
+    - REDUCED MOTION: NOTHING MOVES; THE SHADES STAY AND A PRESS FADES THE CONTROL A LITTLE, TO `--press-opacity`
+    IT MOVES `translate` AND `scale`, NEVER `transform`, SO IT ADDS TO THE ANIMATIONS OF THE SCRIPTS INSTEAD OF REPLACING THEM;
+    STILL, IT GOES ONLY ON ELEMENTS THE SCRIPTS DO NOT MOVE
+  */
+  .pressable {
+    transition-property: color, background-color, border-color, opacity, box-shadow, translate, scale;
+    transition-duration: var(--state-out-duration);
+    transition-timing-function: var(--ease-out-soft);
+  }
+
+  @media (hover: hover) {
+    .pressable:hover {
+      transition-duration: var(--state-in-duration);
+    }
+  }
+
+  .pressable[data-pressed] {
+    transition-duration: var(--press-duration);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      .pressable-lift:hover {
+        translate: 0 -1px;
+      }
+    }
+
+    .pressable[data-pressed] {
+      translate: none;
+      scale: var(--press-scale, 0.97);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pressable[data-pressed] {
+      opacity: var(--press-opacity, 0.7);
+    }
+  }
+}
+
+/*
+  SOLID APPLE-GREEN FACE WITH INK CONTENT: THE MAIN BUTTONS (`ActionLink`) AND THE ICON TILE OF THE HERO PHONE CARD
+  (`IconTile`, TONE 'apple'). A UTILITY, SO STATES SUCH AS `hover:bg-apple/80` CAN STILL CHANGE IT
+*/
+@utility apple-surface {
+  border-color: transparent;
+  background-color: var(--apple);
+  color: var(--ink);
+}
+
+@media (width >= 40rem) {
+  :root {
+    --header-height: 4.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ANIMATED ELEMENTS START HIDDEN ONLY WHEN JAVASCRIPT AND MOTION ARE ALLOWED (SEE THE INLINE SCRIPT IN `BaseLayout.astro`) */
+.motion-ready [data-intro],
+.reveal-ready [data-reveal] {
+  opacity: 0;
+}
+
+/* A CONNECTOR LINE BETWEEN TWO STEPS WAITS, NOT YET DRAWN, FOR THE STEP IT LEADS TO */
+.reveal-ready [data-reveal-connector] {
+  transform: scaleY(0);
+}
+
+/* DECORATIVE PARTS WAIT FOR THE REVEAL OF THE ELEMENT THEY BELONG TO (`scripts/scrollReveal.ts`) */
+.reveal-ready [data-reveal-part = 'draw-x'] {
+  transform: scaleX(0);
+}
+
+.reveal-ready [data-reveal-part = 'draw-y'] {
+  transform: scaleY(0);
+}
+
+/*
+  THEME SWITCH: THE BROWSER CROSS-FADES A SNAPSHOT OF THE OLD THEME INTO THE NEW ONE, SO BACKGROUNDS, TEXT, BORDERS AND ICONS
+  ALL CHANGE TOGETHER ON THE GPU, WITH ONE DURATION
+  THE HIGHLIGHTED WORDS GET THEIR OWN LAYER DURING THE SWITCH (`scripts/theme.ts` NAMES THEM): THEIR BOX FADES WITH THE PAGE
+  AND THE TEXT SLIDES TO ITS NEW PLACE WITHOUT FADING
+*/
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--theme-change-duration);
+  animation-timing-function: ease;
+}
+
+/*
+  WHILE THE THEME CHANGES (`scripts/theme.ts` SETS THE CLASS) THE ELEMENTS' OWN TRANSITIONS (HOVER COLORS) PAUSE,
+  SO NOTHING CHANGES COLOR ON A DIFFERENT CLOCK
+*/
+.theme-changing *,
+.theme-changing *::before,
+.theme-changing *::after {
+  transition: none !important;
+}
+
+/*
+  EXCEPT THE PRESS OF A CONTROL (`pressable`), WHICH CHANGES NO COLOR: THE THEME TOGGLE, JUST CLICKED, EASES BACK TO ITS SIZE
+  INSTEAD OF JUMPING TO IT
+*/
+.theme-changing .pressable {
+  transition:
+    translate var(--state-out-duration) var(--ease-out-soft),
+    scale var(--state-out-duration) var(--ease-out-soft) !important;
+}
+
+/* THE POINTER KEEPS REACHING THE PAGE DURING THE SWITCH, SO THE BUTTON UNDER IT KEEPS ITS HOVER INSTEAD OF LOSING IT AND COMING BACK */
+::view-transition {
+  pointer-events: none;
+}
