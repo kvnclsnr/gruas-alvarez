@@ -4,3 +4,13 @@
 # (ASKED AGAIN ON EVERY VISIT), SO A NEW DEPLOY SHOWS AT ONCE
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# SECURITY HEADERS FOR EVERY FILE AND PAGE, THE 404 INCLUDED
+# - NO OTHER SITE MAY SHOW THE PAGE INSIDE A FRAME (`X-Frame-Options`)
+# - OTHER SITES ONLY LEARN THE DOMAIN A VISITOR CAME FROM, NEVER THE FULL ADDRESS (`Referrer-Policy`)
+# - BROWSERS ONLY OPEN THE SITE OVER HTTPS (`Strict-Transport-Security`). IT STARTS SHORT (5 MINUTES) AND ONLY FOR THIS DOMAIN:
+#   RAISE `max-age` STEP BY STEP ONCE IT WORKS (1 DAY, 1 WEEK, 1 YEAR). `max-age=0` WITHDRAWS IT
+/*
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=300
